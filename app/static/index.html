@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f5f7; --surface: #ffffff; --surface-2: #fafafb;
+  --ink: #0b0b0c; --ink-2: #55575c; --muted: #8a8d93;
+  --grid: #e7e8eb; --baseline: #c7c9ce; --ring: rgba(11,11,12,0.08);
+  --blue: #2a78d6; --blue-soft: #9ec5f4; --blue-wash: rgba(42,120,214,0.10);
+  --good: #0ca30c; --warn: #c98500; --serious: #d9622b; --critical: #d03b3b;
+  --good-text: #006300;
+  --grp-library: #2a78d6; --grp-admin: #9354d1; --grp-policies: #12968a;
+  --grp-dvr: #d84f80; --grp-iptv: #b8703f; --grp-records: #5f8a3f;
+  --shadow-sm: 0 1px 2px rgba(20,20,30,.05);
+  --shadow-md: 0 1px 2px rgba(20,20,30,.04), 0 10px 28px -14px rgba(20,20,30,.20);
+  --shadow-lg: 0 4px 10px -2px rgba(20,20,30,.10), 0 20px 44px -18px rgba(20,20,30,.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0c0e; --surface: #17181b; --surface-2: #1d1e22;
+    --ink: #f5f5f6; --ink-2: #c3c4c9; --muted: #8a8d93;
+    --grid: #2a2b2f; --baseline: #3a3b40; --ring: rgba(255,255,255,0.08);
+    --blue: #4a90e8; --blue-soft: #1c5cab; --blue-wash: rgba(74,144,232,0.14);
+    --good-text: #23c923;
+    --grp-library: #4a90e8; --grp-admin: #b280e6; --grp-policies: #2bbcae;
+    --grp-dvr: #ea7099; --grp-iptv: #d69463; --grp-records: #8ab868;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+    --shadow-md: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+    --shadow-lg: 0 4px 10px -2px rgba(0,0,0,.4), 0 24px 48px -18px rgba(0,0,0,.7);
+  }
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --page: #f4f5f7; --surface: #ffffff; --surface-2: #fafafb;
+  --ink: #0b0b0c; --ink-2: #55575c; --muted: #8a8d93;
+  --grid: #e7e8eb; --baseline: #c7c9ce; --ring: rgba(11,11,12,0.08);
+  --blue: #2a78d6; --blue-soft: #9ec5f4; --blue-wash: rgba(42,120,214,0.10);
+  --good-text: #006300;
+  --grp-library: #2a78d6; --grp-admin: #9354d1; --grp-policies: #12968a;
+  --grp-dvr: #d84f80; --grp-iptv: #b8703f; --grp-records: #5f8a3f;
+  --shadow-sm: 0 1px 2px rgba(20,20,30,.05);
+  --shadow-md: 0 1px 2px rgba(20,20,30,.04), 0 10px 28px -14px rgba(20,20,30,.20);
+  --shadow-lg: 0 4px 10px -2px rgba(20,20,30,.10), 0 20px 44px -18px rgba(20,20,30,.28);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0c0e; --surface: #17181b; --surface-2: #1d1e22;
+  --ink: #f5f5f6; --ink-2: #c3c4c9; --muted: #8a8d93;
+  --grid: #2a2b2f; --baseline: #3a3b40; --ring: rgba(255,255,255,0.08);
+  --blue: #4a90e8; --blue-soft: #1c5cab; --blue-wash: rgba(74,144,232,0.14);
+  --good-text: #23c923;
+  --grp-library: #4a90e8; --grp-admin: #b280e6; --grp-policies: #2bbcae;
+  --grp-dvr: #ea7099; --grp-iptv: #d69463; --grp-records: #8ab868;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-md: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+  --shadow-lg: 0 4px 10px -2px rgba(0,0,0,.4), 0 24px 48px -18px rgba(0,0,0,.7);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink);
+  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page);
+  min-height: 100vh;
+}
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; flex: none; background: var(--surface); border-right: 1px solid var(--grid);
+  display: flex; flex-direction: column; padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; }
+.sidebar .mark {
+  width: 28px; height: 28px; border-radius: 8px; flex: none;
+  background: linear-gradient(150deg, var(--blue), #6fb0ef);
+  display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.sidebar h1 { font-size: 14.5px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.sidebar .sub { color: var(--muted); font-size: 11px; }
+.navlabel {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--grp, var(--muted)); padding: 14px 10px 6px; opacity: .85;
+}
+.navitem {
+  display: block; width: 100%; border: 0; background: none; color: var(--ink-2); text-align: left;
+  padding: 8px 10px 8px 7px; font: inherit; font-weight: 550; font-size: 13.5px; cursor: pointer; border-radius: 8px;
+  transition: color .15s ease, background .15s ease, border-color .15s ease; position: relative;
+  border-left: 3px solid transparent;
+}
+.navitem:hover { color: var(--ink); background: var(--ring); }
+.navitem.on {
+  color: var(--grp, var(--blue)); font-weight: 700;
+  background: color-mix(in srgb, var(--grp, var(--blue)) 10%, transparent);
+  border-left-color: var(--grp, var(--blue));
+}
+.navbadge {
+  display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: var(--critical); color: #fff; font-size: 10.5px; font-weight: 700;
+  min-width: 17px; height: 17px; border-radius: 999px; align-items: center; justify-content: center;
+  padding: 0 4px; line-height: 1;
+}
+.sidebar .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--grid); }
+.sidebar .foot .navitem { color: var(--muted); font-size: 12.5px; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; gap: 10px; padding: 14px 24px; position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--page) 82%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--grid);
+}
+.topbar .spacer { flex: 1; }
+#main { padding: 20px 24px 70px; max-width: 1180px; width: 100%; margin: 0 auto; }
+.card {
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 16px;
+  padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow-md);
+}
+.card h2 { font-size: 14.5px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.005em; }
+.card .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; max-width: 74ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.tile {
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 16px;
+  padding: 14px 18px; box-shadow: var(--shadow-sm); transition: box-shadow .15s ease, transform .15s ease;
+}
+.tile .k { color: var(--muted); font-size: 12px; font-weight: 550; }
+.tile .v { font-size: 25px; font-weight: 750; margin-top: 3px; letter-spacing: -0.02em; }
+.tile .d { color: var(--muted); font-size: 12px; margin-top: 3px; }
+button.act {
+  font: inherit; font-weight: 600; padding: 8px 15px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--ring); background: var(--surface-2); color: var(--ink);
+  transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+button.act:hover { background: var(--ring); }
+button.act:active { transform: scale(.97); }
+button.act.primary {
+  background: linear-gradient(160deg, var(--blue), color-mix(in srgb, var(--blue) 75%, #7fb8f2));
+  border-color: transparent; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 8px 18px -8px var(--blue);
+}
+button.act.primary:hover { filter: brightness(1.06); }
+button.act.danger { background: var(--surface-2); color: var(--critical); border-color: var(--ring); }
+button.act.danger:hover { background: color-mix(in srgb, var(--critical) 12%, var(--surface-2)); }
+button.act:disabled { opacity: .5; cursor: default; transform: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--ring); color: var(--ink-2);
+  white-space: nowrap; background: var(--surface-2);
+}
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em;
+  padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap;
+}
+td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.itemrow { cursor: pointer; transition: background .12s ease; }
+tr.itemrow:hover td { background: var(--blue-wash); }
+.tblwrap { overflow-x: auto; border-radius: 4px; }
+input[type=search], select, input[type=number] {
+  font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--ring); border-radius: 10px; padding: 7px 11px;
+}
+input[type=search]:focus, select:focus, input[type=number]:focus { outline: 2px solid var(--blue-soft); outline-offset: 1px; }
+input[type=number] { width: 76px; }
+input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+.qrow {
+  display: grid; grid-template-columns: 170px 1fr 1fr; gap: 8px 22px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--grid);
+}
+.qrow:last-child { border-bottom: 0; }
+.qname { font-weight: 650; font-size: 13.5px; }
+.qname .note { color: var(--muted); font-weight: 400; font-size: 11.5px; display: block; margin-top: 1px; max-width: 30ch; }
+.sl label { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 3px; }
+.sl label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.gb { color: var(--muted); font-size: 11px; }
+.tierrow { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 11px 0;
+           border-bottom: 1px solid var(--grid); }
+.tierrow:last-child { border-bottom: 0; }
+.tierrow .grow { flex: 1; min-width: 220px; }
+.bar { position: relative; height: 36px; background: var(--surface-2); border: 1px solid var(--ring);
+       border-radius: 8px; margin: 48px 0 40px; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--blue), color-mix(in srgb, var(--blue) 70%, #8fc0f0)); border-radius: 7px 0 0 7px; }
+.bar .mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--baseline); }
+.bar .mlabel { position: absolute; transform: translateX(-50%); font-size: 11px;
+               color: var(--muted); white-space: nowrap; font-weight: 550; }
+.bar .flabel { position: absolute; bottom: -26px; font-size: 12px; color: var(--ink-2); font-weight: 550; }
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.msg { font-size: 12px; margin-left: 8px; font-weight: 600; }
+.msg.ok { color: var(--good-text); }
+.msg.err { color: var(--critical); }
+.iconbtn {
+  background: var(--surface-2); border: 1px solid var(--ring); border-radius: 9px; cursor: pointer;
+  font-size: 14px; padding: 5px 9px; color: var(--ink-2); line-height: 1; transition: all .12s ease;
+}
+.iconbtn:hover { background: var(--ring); }
+.iconbtn.on { color: var(--blue); border-color: var(--blue); background: var(--blue-wash); }
+.iconbtn.danger:hover { color: var(--critical); border-color: var(--critical); background: color-mix(in srgb, var(--critical) 10%, var(--surface-2)); }
+pre.out { background: var(--surface-2); border: 1px solid var(--grid); border-radius: 10px;
+          padding: 12px; font-size: 11px; max-height: 300px; overflow: auto; white-space: pre-wrap; }
+.seasonrow td:first-child { padding-left: 40px; color: var(--ink-2); }
+.loading { color: var(--muted); padding: 40px; text-align: center; }
+.loading-text { margin-bottom: 14px; font-size: 13.5px; }
+.loading-bar { width: 220px; height: 4px; margin: 0 auto; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.loading-bar-fill { width: 35%; height: 100%; border-radius: 999px; background: var(--blue); animation: loading-sweep 1.1s ease-in-out infinite; }
+.progress-fill { height: 100%; border-radius: 999px; background: var(--blue); transition: width .4s ease; }
+@keyframes loading-sweep {
+  0% { transform: translateX(-140%); }
+  100% { transform: translateX(340%); }
+}
+.poster {
+  width: 40px; height: 58px; border-radius: 6px; object-fit: cover; flex: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); background: var(--surface-2); display: block;
+}
+.poster.ph {
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px;
+  background: linear-gradient(155deg, var(--blue), #8fc0f0);
+}
+.poster.big { width: 84px; height: 122px; border-radius: 8px; font-size: 26px; }
+.titlecell { display: flex; align-items: center; gap: 12px; }
+.titlecell .tt { font-weight: 600; }
+.titlecell .yr { color: var(--muted); font-size: 12px; }
+.disclosure {
+  display: flex; align-items: center; gap: 7px; background: none; border: 0; cursor: pointer;
+  color: var(--blue); font: inherit; font-weight: 650; font-size: 12.5px; padding: 8px 0 0;
+}
+.disclosure .chev { transition: transform .18s ease; display: inline-block; }
+.disclosure.open .chev { transform: rotate(90deg); }
+.advgroup { overflow: hidden; max-height: 0; transition: max-height .25s ease; }
+.advgroup.open { max-height: 200000px; }
+.segmented { display: inline-flex; background: var(--surface-2); border: 1px solid var(--ring); border-radius: 11px; padding: 3px; gap: 2px; }
+.segmented button {
+  border: 0; background: none; font: inherit; font-weight: 600; font-size: 12.5px; padding: 7px 13px;
+  border-radius: 8px; cursor: pointer; color: var(--ink-2); transition: all .15s ease;
+}
+.segmented button.on { background: var(--surface); color: var(--blue); box-shadow: var(--shadow-sm); }
+.toggle-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.switch { width: 34px; height: 20px; border-radius: 999px; background: var(--ring); position: relative; transition: background .15s ease; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+                  background: var(--surface); box-shadow: var(--shadow-sm); transition: transform .15s ease; }
+.switch.on { background: var(--blue); }
+.switch.on::after { transform: translateX(14px); }
+.explain-list { display: grid; gap: 10px; margin-top: 4px; }
+.explain-item { display: flex; gap: 12px; align-items: flex-start; }
+.explain-item .ico { width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center;
+                      font-size: 15px; background: var(--blue-wash); }
+.explain-item .tx b { display: block; font-size: 13px; margin-bottom: 1px; }
+.explain-item .tx span { color: var(--ink-2); font-size: 12.5px; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--ink); }
+th.sortable .arrow { color: var(--blue); margin-left: 2px; }
+.checkbox { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
+.dupcard { border: 1px dashed var(--ring); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+.dupcard.empty { color: var(--muted); font-size: 12.5px; }
+.dup-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; }
+select.dupdir { font-size: 12px; padding: 4px 8px; }
+/* Duplicate items as cards, one per pair -- modeled on Tentacle's own
+   duplicates page (Rob specifically asked for this look, 2026-08-11):
+   poster + two source sub-cards side by side, one-click resolve per item
+   instead of a checkbox+dropdown+shared-button flow. */
+.duprow { display: flex; gap: 14px; align-items: flex-start; padding: 13px 14px; border: 1px solid var(--ring);
+          border-radius: 12px; margin-bottom: 10px; background: var(--surface-2); }
+.duprow-body { flex: 1; min-width: 0; }
+.duprow-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.duprow-title { font-size: 13.5px; font-weight: 650; }
+.dupsources { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dupsource { border-left: 3px solid var(--ring); border-radius: 8px; padding: 8px 10px; background: var(--surface); }
+.dupsource.dl { border-left-color: var(--good); }
+.dupsource.strm { border-left-color: var(--warn); }
+.dupsource .lbl { font-size: 11.5px; font-weight: 650; margin-bottom: 3px; }
+.dupsource .pth { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; word-break: break-all; }
+.duprow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button.act.xs { padding: 6px 12px; font-size: 12px; }
+.loglist { display: grid; gap: 2px; font-size: 12.5px; max-height: 320px; overflow-y: auto; }
+.note {
+  background: var(--blue-wash); border: 1px dashed var(--blue-soft); border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 16px; font-size: 12.5px; color: var(--ink-2); display: flex; gap: 10px;
+}
+.note b { color: var(--ink); }
+.note .ni { flex: none; font-size: 14px; }
+.settingsrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.settingsrow .st b { display: block; font-size: 13px; }
+.settingsrow .st span { color: var(--muted); font-size: 12px; }
+.settingsrow .sr-right { display: flex; align-items: center; gap: 12px; flex: none; }
+.manage { font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; cursor: pointer; white-space: nowrap; background: none; border: 0; font-family: inherit; }
+.divider { height: 1px; background: var(--grid); margin: 4px 0; }
+.alertstrip { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.alertrow {
+  display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--ring);
+  border-left: 3px solid var(--blue); border-radius: 12px; padding: 10px 16px; box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: background .12s ease; font: inherit; text-align: left; width: 100%;
+}
+.alertrow:hover { background: var(--surface-2); }
+.alertrow.warn { border-left-color: var(--warn); }
+.alertrow .at { flex: 1; font-size: 13px; color: var(--ink); }
+.alertrow .aa { font-size: 12px; color: var(--blue); font-weight: 650; flex: none; }
+.logrow { display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; align-items: baseline; }
+.logrow:nth-child(odd) { background: var(--surface-2); }
+.logrow .lt { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; width: 132px; }
+.logrow .lk { flex: none; }
+.logrow .ln { flex: 1; color: var(--ink-2); }
+.tabbar { display: inline-flex; gap: 2px; margin-bottom: 4px; }
+.hamburger { display: none; font-size: 16px; padding: 7px 11px; }
+.sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 30; }
+@media (max-width: 760px) { .qrow { grid-template-columns: 1fr; } .titlecell .poster { display:none; } }
+@media (max-width: 880px) {
+  .hamburger { display: inline-flex; align-items: center; justify-content: center; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100vh; z-index: 40; width: 260px; max-width: 82vw;
+    transform: translateX(-100%); transition: transform .2s ease; box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop.show { display: block; }
+  .topbar { padding: 12px 14px; }
+  #main { padding: 14px 14px 70px; }
+  .card { padding: 14px 16px; border-radius: 12px; }
+  .tile { padding: 12px 14px; }
+  .navitem, .iconbtn, button.act { min-height: 38px; }
+  .tblwrap { -webkit-overflow-scrolling: touch; }
+}
+</style>
+<script>
+(function() {
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div>
+        <h1>Media Dashboard</h1>
+        <div class="sub">Sizes, cleanup &amp; what's next to go</div>
+      </div>
+    </div>
+    <div id="nav"></div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+  <main>
+    <div class="topbar">
+      <button class="act hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+      <span class="spacer"></span>
+      <button class="act" id="themeBtn" onclick="toggleTheme()">🌙 Theme</button>
+      <button class="act" id="refreshBtn" onclick="hardRefresh()">↻ Refresh</button>
+    </div>
+    <div id="main"><div class="loading"><div class="loading-text">Loading dashboard…</div><div class="loading-bar"><div class="loading-bar-fill"></div></div></div></div>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const NAV_GROUPS = [
+  { items: ["Overview", "Downloads"] },
+  { label: "Library", color: "library", items: ["Movies", "TV Shows", "Upcoming"] },
+  { label: "Admin & Housekeeping", color: "admin", items: ["Untracked Content", "Duplicates", "Missing Content"] },
+  { label: "Policies", color: "policies", items: ["Quality Sizes", "Cleanup Rules"] },
+  { label: "DVR", color: "dvr", items: ["Recordings"] },
+  { label: "IPTV", color: "iptv", items: ["IPTV Backup"] },
+  { label: "Records", color: "records", items: ["Activity Log"] },
+];
+const TABS = [...NAV_GROUPS.flatMap(g => g.items), "Settings"];
+let state = { tab: "Overview", overview: null, quality: null, profiles: null,
+              movies: null, shows: null, recordings: null, janitorr: null,
+              recSettings: null, duplicates: null, deletionLog: null, jfOverlay: null,
+              tentacleOpen: false, dedupeSettingsOpen: false,
+              search: {}, showAdvanced: { radarr: false, sonarr: false },
+              tierMode: "linked", sort: {}, protFilter: { Movies: "all", "TV Shows": "all" },
+              orphanSelection: {}, orphanTab: null, orphanExpanded: {}, orphanApplied: null,
+              missingMovies: null, missingEpisodes: null, missingOpen: {}, missingSearch: {},
+              missingExpanded: {}, missingDiagnosis: {}, missingSelection: {}, missingSeriesExpanded: {},
+              upcomingMovies: null, upcomingShows: null, downloads: null, downloadsTab: "Downloading",
+              iptv: { providers: null, snapshots: null, sel: { snapshot: "", source: "", target: "" },
+                      preview: null, scan: null, verify: null, repairStatus: null, repairPoll: null } };
+
+const fmtTB = b => (b / 1e12).toFixed(2) + " TB";
+const fmtGB = b => b >= 1e9 ? (b/1e9).toFixed(1) + " GB" : (b/1e6).toFixed(0) + " MB";
+const fmtDate = iso => iso ? iso.slice(0, 10) : "—";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Safely embeds an arbitrary string (e.g. a folder name -- real ones do contain
+// apostrophes, "Schitt's Creek" being a literal example already seen in this app's
+// own data) as a single-quoted JS string literal inside an inline onclick/onchange
+// HTML attribute. Escapes for both the JS string boundary and the surrounding
+// double-quoted HTML attribute.
+const jsStr = s => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, "\\n") + "'";
+const initial = s => (s || "?").trim().charAt(0).toUpperCase();
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let d = ""; try { d = (await r.json()).detail || ""; } catch {}
+    throw new Error(d || (r.status + " " + r.statusText));
+  }
+  return r.json();
+}
+const post = (path, body) => api(path, { method: "POST",
+  headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+function poster(url, title, big) {
+  const cls = "poster" + (big ? " big" : "");
+  if (url) return `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy">`;
+  return `<div class="${cls} ph">${esc(initial(title))}</div>`;
+}
+function openItem(url) { if (url) window.open(url, "_blank", "noopener"); }
+function rowClick(ev, url) {
+  if (ev.target.closest("select, button, a, input")) return;
+  openItem(url);
+}
+
+// ------------------------------------------------------------ expiry logic
+function activeTier(freePct, tiers) {
+  const keys = Object.keys(tiers).map(Number).sort((a, b) => a - b);
+  for (const k of keys) if (freePct < k) return k;
+  return null;
+}
+function nextTier(tiers) {
+  const keys = Object.keys(tiers).map(Number).sort((a, b) => a - b);
+  return keys.length ? keys[keys.length - 1] : null;
+}
+function expiryInfo(ageDays, protectedItem, ov, kind) {
+  if (protectedItem) return { cls: "muted", icon: "🛡", label: "protected", sort: 1e9 };
+  if (ageDays == null) return { cls: "muted", icon: "•", label: "no date", sort: 1e9 - 1 };
+  const tiers = kind === "season" ? ov.janitorr.season_expiration : ov.janitorr.movie_expiration;
+  const act = activeTier(ov.disk.free_pct, tiers);
+  const tier = act ?? nextTier(tiers);
+  if (tier == null) return { cls: "muted", icon: "•", label: "no tiers", sort: 1e9 - 1 };
+  const left = tiers[tier] - ageDays;
+  const when = act ? "" : ` if free <${tier}%`;
+  if (left <= 0)  return { cls: "critical", icon: "⛔", label: (act ? "deletable now" : "deletable" + when), sort: left };
+  if (left <= 14) return { cls: "serious", icon: "▲", label: `${Math.ceil(left)} d${when}`, sort: left };
+  if (left <= 45) return { cls: "warn", icon: "◆", label: `${Math.ceil(left)} d${when}`, sort: left };
+  return { cls: "good", icon: "●", label: `${Math.ceil(left)} d${when}`, sort: left };
+}
+function chip(info) {
+  const colors = { good: "var(--good)", warn: "var(--warn)", serious: "var(--serious)",
+                   critical: "var(--critical)", muted: "var(--muted)" };
+  return `<span class="chip"><span class="dot" style="background:${colors[info.cls]}"></span>${info.icon} ${esc(info.label)}</span>`;
+}
+
+// ------------------------------------------------------------- sortable tables
+function thSort(tab, key, label, cls = "") {
+  const s = state.sort[tab];
+  const arrow = s && s.key === key ? `<span class="arrow">${s.dir === 1 ? "▲" : "▼"}</span>` : "";
+  return `<th class="sortable ${cls}" onclick="setSort('${tab}','${key}')">${label}${arrow}</th>`;
+}
+function setSort(tab, key) {
+  const s = state.sort[tab];
+  state.sort[tab] = (s && s.key === key) ? { key, dir: -s.dir } : { key, dir: 1 };
+  render();
+}
+function applySort(tab, rows, extractors, fallbackRows) {
+  const s = state.sort[tab];
+  if (!s || !extractors[s.key]) return fallbackRows !== undefined ? fallbackRows : rows;
+  const ex = extractors[s.key];
+  return [...rows].sort((a, b) => {
+    let va = ex(a), vb = ex(b);
+    const aNull = va == null, bNull = vb == null;
+    if (aNull && bNull) return 0;
+    if (aNull) return 1;   // nulls always sink to the bottom, either direction
+    if (bNull) return -1;
+    if (typeof va === "string") return va.localeCompare(vb) * s.dir;
+    return (va - vb) * s.dir;
+  });
+}
+
+// ---------------------------------------------------------------- data load
+function setLoading(text) {
+  $("#main").innerHTML = `<div class="loading"><div class="loading-text">${esc(text)}</div>` +
+    `<div class="loading-bar"><div class="loading-bar-fill"></div></div></div>`;
+}
+async function loadCore() {
+  [state.overview, state.quality, state.profiles, state.janitorr, state.recSettings, state.jfOverlay] = await Promise.all(
+    ["/api/overview", "/api/quality", "/api/profiles", "/api/janitorr", "/api/recordings/settings", "/api/recordings/overlay"].map(p => api(p)));
+  state.tierMode = state.janitorr.linked ? "linked" : "split";
+}
+async function loadTab(name, onStage) {
+  const stage = onStage || (() => {});
+  if (name === "Movies" && !state.movies) {
+    stage("Loading movies…");
+    state.movies = await api("/api/movies");
+  }
+  if (name === "TV Shows" && !state.shows) {
+    stage("Loading TV shows…");
+    state.shows = await api("/api/shows");
+  }
+  if (name === "Recordings" && !state.recordings) {
+    stage("Loading recordings…");
+    state.recordings = await api("/api/recordings");
+  }
+  if (name === "Quality Sizes" && !state.quality) {
+    stage("Loading quality sizes…");
+    state.quality = await api("/api/quality");
+  }
+  if (name === "Duplicates" && !state.duplicates) {
+    stage("Checking for duplicates…");
+    state.duplicates = await api("/api/duplicates");
+  }
+  if (name === "Activity Log" && !state.deletionLog) {
+    stage("Loading activity log…");
+    state.deletionLog = await api("/api/deletion-log");
+  }
+  if ((name === "Overview" || name === "Cleanup Rules") && (!state.movies || !state.shows)) {
+    stage("Loading movies & TV shows…");
+    [state.movies, state.shows] = await Promise.all([api("/api/movies"), api("/api/shows")]);
+  }
+  if (name === "Missing Content" && !state.missingMovies) {
+    stage("Loading missing movies & episodes…");
+    [state.missingMovies, state.missingEpisodes] = await Promise.all([api("/api/missing/movies"), api("/api/missing/episodes")]);
+  }
+  if (name === "Upcoming" && !state.upcomingMovies) {
+    stage("Loading upcoming releases…");
+    [state.upcomingMovies, state.upcomingShows] = await Promise.all([api("/api/upcoming/movies"), api("/api/upcoming/shows")]);
+  }
+  if (name === "Downloads" && !state.downloads) {
+    stage("Loading downloads…");
+    state.downloads = await api("/api/downloads");
+  }
+  if (name === "IPTV Backup" && !state.iptv.providers) {
+    stage("Loading IPTV providers…");
+    [state.iptv.providers, state.iptv.snapshots] = await Promise.all(
+      [api("/api/iptv-backup/providers"), api("/api/iptv-backup/snapshots")]);
+    state.iptv.repairStatus = await api("/api/iptv-backup/strm-repair/status");
+    // Resume live progress polling if a repair was already running before a
+    // page reload -- otherwise the progress bar would freeze at whatever it
+    // showed at load time until the user happens to navigate away and back.
+    if (state.iptv.repairStatus && state.iptv.repairStatus.state === "running") iptvPollRepair();
+  }
+}
+async function hardRefresh() {
+  const btn = $("#refreshBtn");
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "↻ Refreshing…";
+  try {
+    await post("/api/actions/refresh", {});
+    state.movies = state.shows = state.recordings = state.duplicates = state.deletionLog = state.jfOverlay = null;
+    // These tabs cache into their own state slots -- without clearing them
+    // too, Refresh on Missing Content / IPTV Backup showed the same stale
+    // lists it claimed to have refreshed.
+    state.missingMovies = state.missingEpisodes = null;
+    state.upcomingMovies = state.upcomingShows = null;
+    state.iptv.providers = state.iptv.snapshots = null;
+    state.iptv.preview = state.iptv.scan = state.iptv.verify = null;
+    const token = ++navToken;
+    await loadCore(); await loadTab(state.tab);
+    // Same stale-response guard as switchTab() -- if the user navigated to a
+    // different tab while this refresh's fetches were in flight, that newer
+    // switchTab() call owns the screen and already rendered it; don't stomp it.
+    if (token === navToken) render();
+    btn.textContent = "✓ Refreshed";
+  } catch (e) {
+    btn.textContent = "✗ Failed";
+    throw e;
+  } finally {
+    setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1200);
+  }
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme
+    || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  $("#themeBtn").textContent = next === "dark" ? "☀️ Theme" : "🌙 Theme";
+}
+(function initThemeBtnLabel() {
+  const saved = localStorage.getItem("theme")
+    || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.addEventListener("DOMContentLoaded", () => {
+    $("#themeBtn").textContent = saved === "dark" ? "☀️ Theme" : "🌙 Theme";
+  });
+})();
+
+// ------------------------------------------------------------ deletion queue
+function eligibleItems() {
+  const out = [];
+  for (const m of state.movies.items)
+    if (!m.keep_tag && !m.favorite && m.age_days != null)
+      out.push({ label: `${m.title} (${m.year ?? ""})`, kind: "movie", size: m.size_bytes, age: m.age_days });
+  for (const s of state.shows.items)
+    if (!s.keep_tag && !s.favorite)
+      for (const sn of s.seasons)
+        if (sn.age_days != null)
+          out.push({ label: `${s.title} · Season ${sn.season}`, kind: "season", size: sn.size_bytes, age: sn.age_days });
+  return out.sort((a, b) => b.age - a.age);
+}
+function simulate(addBytes) {
+  const ov = state.overview, tiers = ov.janitorr.movie_expiration;
+  const total = ov.disk.total_bytes;
+  let free = ov.disk.free_bytes - addBytes;
+  const freePct = free / total * 100;
+  const tier = activeTier(freePct, tiers);
+  if (tier == null) return { freePct, tier: null, deletions: [], freed: 0 };
+  const seasonTiers = ov.janitorr.season_expiration;
+  const maxAgeOf = it => it.kind === "season" ? (seasonTiers[tier] ?? tiers[tier]) : tiers[tier];
+  const deletions = []; let freed = 0;
+  for (const it of eligibleItems()) {
+    if ((free + freed) / total * 100 >= tier) break;
+    if (it.age <= maxAgeOf(it)) continue;
+    deletions.push(it); freed += it.size;
+  }
+  return { freePct, tier, maxAge: tiers[tier], deletions, freed };
+}
+
+// ---------------------------------------------------------------- renderers
+function navItemBtn(t, grp) {
+  const badge = t === "Downloads" ? `<span id="downloadsBadge" class="navbadge">0</span>` : "";
+  const style = grp ? ` style="--grp:var(--grp-${grp})"` : "";
+  return `<button class="navitem ${t === state.tab ? "on" : ""}"${style} onclick="switchTab('${t}')">${esc(t)}${badge}</button>`;
+}
+function render() {
+  $("#nav").innerHTML = NAV_GROUPS.map(g =>
+    (g.label ? `<div class="navlabel"${g.color ? ` style="--grp:var(--grp-${g.color})"` : ""}>${esc(g.label)}</div>` : "")
+    + g.items.map(t => navItemBtn(t, g.color)).join("")
+  ).join("") + `<div class="foot">${navItemBtn("Settings")}</div>`;
+  const r = {
+    "Overview": rOverview, "Quality Sizes": rQuality, "Cleanup Rules": rRules,
+    "Movies": rMovies, "TV Shows": rShows, "Recordings": rRecordings,
+    "Untracked Content": rOrphanedContent, "Duplicates": rDuplicatesPage,
+    "Missing Content": () => rMissingHealth(state.overview.missing_health) + rMissingBrowse(),
+    "Upcoming": rUpcoming, "Downloads": rDownloads,
+    "Activity Log": rDeletionHistory, "Settings": rSettings,
+    "IPTV Backup": rIptvBackup,
+  }[state.tab];
+  $("#main").innerHTML = r();
+  if (state.tab === "Overview") wireSim();
+  if (state.tab === "Cleanup Rules") updateTierPreview();
+  // render() just rebuilt #nav from scratch, including a fresh (unpopulated,
+  // hidden-by-default) badge span -- without re-populating it here, the
+  // sidebar badge went stale/hidden after every navigation (switchTab,
+  // toggles, refresh...) until the next background poll tick caught up, up
+  // to 30s later. Centralizing it here means every render(), from any code
+  // path, keeps it in sync immediately.
+  updateDownloadsBadge();
+}
+function toggleSidebar() {
+  $(".sidebar").classList.toggle("open");
+  $("#sidebarBackdrop").classList.toggle("show");
+}
+function closeSidebar() {
+  $(".sidebar").classList.remove("open");
+  $("#sidebarBackdrop").classList.remove("show");
+}
+window.addEventListener("resize", () => { if (window.innerWidth > 880) closeSidebar(); });
+
+let navToken = 0;
+async function switchTab(name) {
+  closeSidebar();
+  state.tab = name;
+  const token = ++navToken;
+  history.replaceState(null, "", "#" + encodeURIComponent(name));
+  setLoading(`Loading ${name.toLowerCase()}…`);
+  try {
+    await loadTab(name, setLoading);
+  } catch (e) {
+    // A rapid-fire click on another tab may have started a newer switchTab()
+    // call while this one's fetch was still in flight -- if so, that newer
+    // call owns the screen now, so this one must not stomp its loading/render
+    // state with a stale error.
+    if (token !== navToken) return;
+    $("#main").innerHTML = `<div class="loading">⚠ ${esc(e.message)}</div>`;
+    return;
+  }
+  // Same guard for the success path -- without it, an earlier click's render()
+  // can fire after a newer click already moved state.tab elsewhere, drawing
+  // the wrong tab against data that isn't loaded yet (throws, and leaves
+  // #main stuck on this call's loading text until the real latest tab's own
+  // fetch resolves and self-heals).
+  if (token !== navToken) return;
+  render();
+}
+
+function rOverview() {
+  const ov = state.overview, d = ov.disk, tiers = ov.janitorr.movie_expiration;
+  const act = ov.active_tier;
+  const usedPct = 100 - d.free_pct;
+  const movies = state.movies.items, shows = state.shows.items;
+  const next = eligibleItems().filter(i => {
+    const t = act ?? nextTier(tiers);
+    return t != null && i.age > tiers[t];
+  });
+  const marks = Object.keys(tiers).map(Number).sort((a,b)=>a-b).map((t, i) => {
+    const pos = 100 - t;
+    const stagger = i % 2 === 0 ? -24 : -42;
+    return `<div class="mark" style="left:${pos}%"></div>
+            <div class="mlabel" style="left:${pos}%;top:${stagger}px">&lt;${t}%: ${tiers[t]}d</div>`;
+  }).join("");
+  const sp = ov.strm_priority;
+  const mh = ov.missing_health;
+  const alerts = [];
+  if (mh.missing_movies > 0 || mh.missing_episodes > 0) {
+    alerts.push(`<button class="alertrow ${mh.possible_mass_loss ? "warn" : ""}" onclick="switchTab('Missing Content')">
+      <span>${mh.possible_mass_loss ? "⛔" : "⏳"}</span><span class="at"><b>${mh.missing_movies + mh.missing_episodes} items</b> missing (${mh.missing_movies} movies, ${mh.missing_episodes} episodes)${mh.possible_mass_loss ? " — unusually high, check your drives" : (state.recSettings.missing_search_auto_enabled ? "" : " — backlog auto-search is off")}</span>
+      <span class="aa">View →</span></button>`);
+  }
+  if (mh.upcoming_movies > 0 || mh.upcoming_shows > 0) {
+    alerts.push(`<button class="alertrow" onclick="switchTab('Upcoming')">
+      <span>🗓️</span><span class="at">${mh.upcoming_movies + mh.upcoming_shows} item${(mh.upcoming_movies + mh.upcoming_shows) === 1 ? "" : "s"} not released yet — on the watchlist, nothing to fix</span>
+      <span class="aa">View →</span></button>`);
+  }
+  return `
+  ${alerts.length ? `<div class="alertstrip">${alerts.join("")}</div>` : ""}
+  <div class="tiles">
+    <div class="tile"><div class="k">Pool free</div><div class="v">${fmtTB(d.free_bytes)}</div>
+      <div class="d">${d.free_pct.toFixed(1)}% of ${fmtTB(d.total_bytes)}</div></div>
+    <div class="tile"><div class="k">Cleanup status</div>
+      <div class="v">${act ? `&lt;${act}% tier` : "Idle"}</div>
+      <div class="d">${act ? `deleting unwatched &gt; ${tiers[act]} days old` : `nothing deleted while free ≥ ${nextTier(tiers) ?? "—"}%`}</div></div>
+    <div class="tile" style="cursor:pointer" onclick="switchTab('Movies')"><div class="k">Expiring soon</div><div class="v">${next.length}</div>
+      <div class="d">view in Movies &amp; TV Shows →</div></div>
+    <div class="tile"><div class="k">Downloaded</div><div class="v">${movies.length} movies</div>
+      <div class="d">${shows.length} TV shows</div></div>
+  </div>
+  <div class="card">
+    <h2>Storage pool</h2>
+    <p class="hint">Blue = used space. Cross a marker and unwatched content older than its day limit starts getting deleted, oldest first, until you're back above it (movies/TV only — recordings have separate rules, tiers live in Cleanup Rules). ⭐ Jellyfin favorites and 🛡 shielded items are never touched.</p>
+    <div class="bar">${marks}<div class="fill" style="width:${usedPct}%"></div>
+      <div class="flabel" style="left:0">used ${fmtTB(d.total_bytes - d.free_bytes)} (${usedPct.toFixed(1)}%)</div>
+      <div class="flabel" style="right:0">free ${fmtTB(d.free_bytes)}</div></div>
+  </div>
+  <div class="card">
+    <h2>"What if I download something new?"</h2>
+    <p class="hint">Drag to the size of something you're about to request. This shows how far free space would drop, whether that triggers cleanup, and exactly what would be deleted first to make room.</p>
+    <div class="controls">
+      <label>New download size <b id="simval">50 GB</b></label>
+      <input type="range" id="simsize" min="0" max="2000" step="10" value="50" style="max-width:420px">
+    </div>
+    <div id="simout"></div>
+  </div>
+  <div class="card">
+    <h2>Streams vs. downloads — how priority works</h2>
+    <p class="hint">Runs automatically — schedule, known-bad list, and download-preferred exceptions are all managed from the Duplicates page.</p>
+    <div class="explain-list">
+      <div class="explain-item"><div class="ico">📡</div><div class="tx">
+        <b>If a live TV stream (.strm) exists for something, it wins.</b>
+        <span>A background check runs every 30 minutes. When both a downloaded copy and a working stream exist for the same movie or episode, the downloaded copy is removed automatically and the stream takes over — it plays instantly and uses zero disk space.</span></div></div>
+      <div class="explain-item"><div class="ico">🧪</div><div class="tx">
+        <b>Streams are tested before anything is deleted.</b>
+        <span>The check actually tries to reach the stream first. If it's unreachable or known to be broken, the download is kept instead — nothing is ever removed on a hunch.</span></div></div>
+      <div class="explain-item"><div class="ico">🚫</div><div class="tx">
+        <b>Currently protected as "known broken":</b>
+        <span>${sp.tv.known_bad} TV episode${sp.tv.known_bad===1?"":"s"} and ${sp.movies.known_bad} movie${sp.movies.known_bad===1?"":"s"} have a stream that failed a real playback test, so their downloaded copies are being kept on purpose until the provider fixes the source.</span></div></div>
+      <div class="explain-item"><div class="ico">🕒</div><div class="tx">
+        <b>Last check:</b>
+        <span>TV ${sp.tv.last_run ? sp.tv.last_run.slice(0,16).replace("T"," ") : "—"} · Movies ${sp.movies.last_run ? sp.movies.last_run.slice(0,16).replace("T"," ") : "—"}</span></div></div>
+    </div>
+  </div>`;
+}
+function rMissingHealth(h) {
+  const bad = h.possible_mass_loss;
+  const auto = state.recSettings.missing_search_auto_enabled;
+  const issues = [...new Set([...(h.indexer_issues?.radarr || []), ...(h.indexer_issues?.sonarr || [])])];
+  return `<div class="card">
+    <h2>Missing-file health ${bad ? chip({cls:"critical",icon:"⛔",label:"unusually high — check your drives"}) : chip({cls:"good",icon:"●",label:"normal"})}</h2>
+    <p class="hint">Movies/episodes Radarr and Sonarr want but don't have a file for. A small steady number is normal. A sudden jump usually means storage broke (failed drive, dropped mount) — not that anything was deleted on purpose.</p>
+    <div class="tiles" style="margin-bottom:6px">
+      <div class="tile"><div class="k">Movies missing a file</div><div class="v">${h.missing_movies}</div><div class="d">warns above ${h.movies_threshold}</div></div>
+      <div class="tile"><div class="k">TV episodes missing a file</div><div class="v">${h.missing_episodes}</div><div class="d">warns above ${h.episodes_threshold}</div></div>
+    </div>
+    ${issues.length ? `<p class="hint" style="color:var(--critical)">⚠ ${issues.map(esc).join(" · ")} — likely why a search doesn't turn up new results. Fix in Prowlarr, then try again.</p>` : ""}
+    <p class="hint">Searching only finds what's actually available on your indexers right now — if nothing's there, running it again won't change the count, and that's not a failure. Use it once after an actual recovery (replaced a failed drive), not routinely — searching everything at once can hit indexer rate limits. To see exactly why any specific item is stuck, browse the lists below instead.</p>
+    <button class="act ${bad ? "primary" : ""}" onclick="runMissingSearch(this)">Search for all missing content now</button>
+    <span class="msg" id="missingsearchmsg"></span>
+    <div class="toggle-row" style="margin-top:18px" onclick="toggleMissingAuto()">
+      <div class="switch ${auto ? "on" : ""}"></div>
+      <span>Automatically chip away at the standing TV backlog</span>
+    </div>
+    <p class="hint" style="margin-top:6px">Gentler alternative to the button above: one show at a time (oldest-attempted first), at most once per show per 24h. ${h.auto_search_shows_attempted ? `${h.auto_search_shows_attempted} show${h.auto_search_shows_attempted===1?"":"s"} attempted so far` : "Nothing attempted yet"}${h.auto_search_last_run ? ` · last ${fmtDate(h.auto_search_last_run)}` : ""}.</p>
+  </div>`;
+}
+async function toggleMissingAuto() {
+  const next = !state.recSettings.missing_search_auto_enabled;
+  state.recSettings.missing_search_auto_enabled = next;
+  render();
+  try {
+    await post("/api/actions/missing-search-auto-settings", { enabled: next });
+  } catch (e) {
+    state.recSettings.missing_search_auto_enabled = !next;
+    alert("Failed to save: " + e.message);
+    render();
+  }
+}
+async function runMissingSearch(btn) {
+  if (!confirm("Search Radarr and Sonarr for everything currently missing?\n\nThis tells both apps to actively search your indexers for every monitored movie/episode that has no file. Only do this after an actual data-loss event (e.g. you just replaced a failed drive) — running it routinely can overload your indexers. Continue?")) return;
+  btn.disabled = true;
+  const msg = $("#missingsearchmsg"); msg.className = "msg"; msg.textContent = "Starting search…";
+  try {
+    await post("/api/actions/missing-search", {});
+    msg.className = "msg ok"; msg.textContent = "✓ Search started — Radarr/Sonarr will work through it in the background.";
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function rMissingBrowse() {
+  if (!state.missingMovies || !state.missingEpisodes) return "";
+  return rMissingGroup("movie", "Missing movies", state.missingMovies,
+      m => `${m.title}${m.year ? " (" + m.year + ")" : ""}`, m => m.id)
+    + rMissingEpisodesBySeries();
+}
+function missingEpisodeLabel(e) {
+  return `${e.series} · S${String(e.season).padStart(2,"0")}E${String(e.episode).padStart(2,"0")}${e.title ? " — " + e.title : ""}`;
+}
+function groupEpisodesBySeries(items) {
+  const groups = new Map();
+  for (const e of items) {
+    const key = String(e.series_id ?? e.series);
+    if (!groups.has(key)) groups.set(key, { key, series: e.series, poster_url: e.poster_url, episodes: [] });
+    groups.get(key).episodes.push(e);
+  }
+  return [...groups.values()].sort((a, b) => a.series.localeCompare(b.series));
+}
+function rMissingEpisodesBySeries() {
+  const kind = "episode";
+  const open = state.missingOpen[kind];
+  const items = state.missingEpisodes;
+  const q = (state.missingSearch[kind] || "").toLowerCase();
+  const filtered = q ? items.filter(it => missingEpisodeLabel(it).toLowerCase().includes(q)) : items;
+  const groups = groupEpisodesBySeries(filtered);
+  return `<div class="card">
+    <button class="disclosure ${open ? "open" : ""}" onclick="state.missingOpen['${kind}']=!state.missingOpen['${kind}']; render()">
+      <span class="chev">▸</span> Missing episodes (${items.length})</button>
+    <div class="advgroup ${open ? "open" : ""}">
+      <p class="hint" style="margin-top:10px">Grouped by series, like Sonarr. Expand a series to check indexers, see posters, and see exactly why each episode is missing. "Cancel search" and "Grab anyway" on a series header act on all of its missing episodes at once — or use the checkboxes below to select specific episodes, even across different series.</p>
+      ${items.length > 10 ? `<input type="text" id="missingfilter-${kind}" placeholder="Filter…" value="${esc(state.missingSearch[kind]||"")}" oninput="state.missingSearch['${kind}']=this.value; renderKeepFocus(this)" style="margin-bottom:10px;max-width:320px;display:block">` : ""}
+      ${filtered.length ? `<div class="dup-actions" id="missingBulkBar-${kind}" style="margin-bottom:8px">${missingBulkBarHtml(kind, filtered)}</div>` : ""}
+      <div style="display:grid;gap:8px">${groups.map(rSeriesGroup).join("") || '<p class="hint">Nothing here.</p>'}</div>
+    </div>
+  </div>`;
+}
+function rSeriesGroup(g) {
+  const expanded = !!state.missingSeriesExpanded[g.key];
+  const ids = g.episodes.map(e => e.id);
+  const rows = g.episodes.map(it => {
+    const id = it.id, kind = "episode", key = `${kind}-${id}`;
+    const diag = state.missingDiagnosis[key];
+    const epExpanded = !!state.missingExpanded[key];
+    const checked = !!state.missingSelection[key];
+    const shortLabel = `S${String(it.season).padStart(2,"0")}E${String(it.episode).padStart(2,"0")}${it.title ? " — " + it.title : ""}`;
+    const statusText = diag
+      ? (diag.grabbable_now ? `${diag.grabbable_now} grabbable now` : (diag.total_found ? `${diag.total_found} found, none usable` : "nothing found anywhere"))
+      : "click for details";
+    let row = `<tr class="itemrow" onclick="toggleMissingExpand(event, '${kind}', ${id})">
+      <td style="width:20px"><input type="checkbox" class="checkbox" ${checked ? "checked" : ""} onchange="setMissingChecked('${kind}', ${id}, this.checked)"></td>
+      <td>${esc(shortLabel)}</td><td class="num hint">${statusText}</td></tr>`;
+    if (epExpanded) row += `<tr><td></td><td colspan="2">${renderMissingDiagnosis(kind, id, it, `${g.series} · ${shortLabel}`, diag)}</td></tr>`;
+    return row;
+  }).join("");
+  return `<div class="dupcard">
+    <div class="tierrow" style="cursor:pointer" onclick="toggleSeriesGroup(${jsStr(g.key)})">
+      ${poster(g.poster_url, g.series)}
+      <div class="grow"><b>${esc(g.series)}</b> <span class="hint">${g.episodes.length} missing</span></div>
+      <button class="act" onclick="event.stopPropagation(); cancelSeriesGroup(${jsStr(g.key)}, ${JSON.stringify(ids)}, this)">Cancel search for ${g.episodes.length}</button>
+      <button class="act" onclick="event.stopPropagation(); grabAnywaySeriesGroup(${jsStr(g.key)}, ${JSON.stringify(ids)}, this)">Grab anyway for ${g.episodes.length}</button>
+      <span class="disclosure ${expanded ? "open" : ""}" style="padding:0"><span class="chev">▸</span></span>
+    </div>
+    <div class="advgroup ${expanded ? "open" : ""}">
+      <div class="tblwrap" style="margin-top:10px"><table><tr><th></th><th>Episode</th><th>Status</th></tr>${rows}</table></div>
+    </div>
+  </div>`;
+}
+function toggleSeriesGroup(key) {
+  state.missingSeriesExpanded[key] = !state.missingSeriesExpanded[key];
+  render();
+}
+async function cancelSeriesGroup(key, ids, btn) {
+  if (!confirm(`Stop searching for all ${ids.length} missing episode(s) of this series?\n\nThis unmonitors them in Sonarr. You can re-monitor them later from there directly.`)) return;
+  btn.disabled = true;
+  try {
+    await post("/api/missing/cancel", { items: ids.map(id => ({ kind: "episode", id })) });
+    ids.forEach(id => { const k = `episode-${id}`; delete state.missingSelection[k]; delete state.missingExpanded[k]; delete state.missingDiagnosis[k]; });
+    state.missingEpisodes = await api("/api/missing/episodes");
+    state.overview.missing_health = (await api("/api/overview")).missing_health;
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.disabled = false;
+  }
+}
+async function grabAnywaySeriesGroup(key, ids, btn) {
+  if (!confirm(`Grab the best available release for all ${ids.length} missing episode(s) of this series, even if normally skipped (wrong size, low seeders, language, etc.)?\n\nEach episode gets whatever release looks best right now — you're accepting that tradeoff for all of them at once. Continue?`)) return;
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = "Grabbing…";
+  try {
+    const res = await post("/api/missing/grab-bulk", { kind: "episode", ids });
+    const failed = res.results.filter(r => !r.ok);
+    const ok = res.results.filter(r => r.ok);
+    ok.forEach(r => { delete state.missingDiagnosis[`episode-${r.id}`]; });
+    alert(`${ok.length} grabbed${failed.length ? `, ${failed.length} failed (${failed.map(f => f.error).join("; ")})` : ""}`);
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+function missingBulkBarHtml(kind, filtered) {
+  const selectedCount = filtered.filter(it => state.missingSelection[`${kind}-${it.id}`]).length;
+  const allChecked = filtered.length > 0 && selectedCount === filtered.length;
+  return `<button class="act" onclick="selectAllMissing('${kind}', ${!allChecked})">${allChecked ? "Clear all" : "Select all"}</button>
+    ${selectedCount ? `<button class="act danger" onclick="bulkCancelMissing('${kind}', this)">Cancel search for ${selectedCount} selected</button>
+    <span class="msg" id="missingBulkMsg-${kind}"></span>` : ""}`;
+}
+function rMissingGroup(kind, title, items, labelFn, idFn) {
+  const open = state.missingOpen[kind];
+  const q = (state.missingSearch[kind] || "").toLowerCase();
+  const filtered = q ? items.filter(it => labelFn(it).toLowerCase().includes(q)) : items;
+  const rows = filtered.map(it => {
+    const id = idFn(it);
+    const key = `${kind}-${id}`;
+    const diag = state.missingDiagnosis[key];
+    const expanded = !!state.missingExpanded[key];
+    const checked = !!state.missingSelection[key];
+    const statusText = diag
+      ? (diag.grabbable_now ? `${diag.grabbable_now} grabbable now` : (diag.total_found ? `${diag.total_found} found, none usable` : "nothing found anywhere"))
+      : "click for details";
+    let row = `<tr class="itemrow" onclick="toggleMissingExpand(event, '${kind}', ${id})">
+      <td style="width:20px"><input type="checkbox" class="checkbox" ${checked ? "checked" : ""} onchange="setMissingChecked('${kind}', ${id}, this.checked)"></td>
+      <td>${esc(labelFn(it))}</td><td class="num hint">${statusText}</td></tr>`;
+    if (expanded) row += `<tr><td></td><td colspan="2">${renderMissingDiagnosis(kind, id, it, labelFn(it), diag)}</td></tr>`;
+    return row;
+  }).join("");
+  return `<div class="card">
+    <button class="disclosure ${open ? "open" : ""}" onclick="state.missingOpen['${kind}']=!state.missingOpen['${kind}']; render()">
+      <span class="chev">▸</span> ${title} (${items.length})</button>
+    <div class="advgroup ${open ? "open" : ""}">
+      <p class="hint" style="margin-top:10px">Click any item to check indexers, see the poster, and see exactly why it's missing — what was found, and why each release was or wasn't grabbed.</p>
+      ${items.length > 10 ? `<input type="text" id="missingfilter-${kind}" placeholder="Filter…" value="${esc(state.missingSearch[kind]||"")}" oninput="state.missingSearch['${kind}']=this.value; renderKeepFocus(this)" style="margin-bottom:10px;max-width:320px;display:block">` : ""}
+      ${filtered.length ? `<div class="dup-actions" id="missingBulkBar-${kind}" style="margin-bottom:8px">${missingBulkBarHtml(kind, filtered)}</div>` : ""}
+      <div class="tblwrap"><table><tr><th></th><th>Item</th><th>Status</th></tr>${rows}</table></div>
+    </div>
+  </div>`;
+}
+// Ticking a single checkbox deliberately does NOT call the full render() --
+// that rebuilds the sidebar and every row in the table (up to 268 for
+// episodes), replacing the very <input> that's still mid-dispatch of its own
+// change event. Confirmed live (2026-08-07): that DOM-churn-during-its-own-
+// event pattern is what made checkboxes appear to just vanish on tap instead
+// of showing checked -- some browsers don't handle an element replacing
+// itself out from under an in-flight event cleanly. Updating only the small
+// bulk-action bar leaves every checkbox row completely untouched.
+function setMissingChecked(kind, id, val) {
+  state.missingSelection[`${kind}-${id}`] = val;
+  const bar = $(`#missingBulkBar-${kind}`);
+  if (bar) bar.innerHTML = missingBulkBarHtml(kind, missingFilteredItems(kind));
+}
+function missingFilteredItems(kind) {
+  const items = kind === "movie" ? state.missingMovies : state.missingEpisodes;
+  const labelFn = kind === "movie" ? m => `${m.title}${m.year ? " (" + m.year + ")" : ""}` : missingEpisodeLabel;
+  const q = (state.missingSearch[kind] || "").toLowerCase();
+  return q ? items.filter(it => labelFn(it).toLowerCase().includes(q)) : items;
+}
+function selectAllMissing(kind, val) {
+  missingFilteredItems(kind).forEach(it => { state.missingSelection[`${kind}-${it.id}`] = val; });
+  render();
+}
+async function bulkCancelMissing(kind, btn) {
+  const prefix = kind + "-";
+  const ids = Object.keys(state.missingSelection)
+    .filter(k => k.startsWith(prefix) && state.missingSelection[k])
+    .map(k => Number(k.slice(prefix.length)));
+  if (!ids.length) return;
+  if (!confirm(`Stop searching for ${ids.length} ${kind === "movie" ? "movie" : "episode"}${ids.length === 1 ? "" : "s"}?\n\nThis unmonitors just these items in Radarr/Sonarr — they'll stop being searched for. You can re-monitor any of them later from Radarr/Sonarr directly.`)) return;
+  btn.disabled = true;
+  const msg = $(`#missingBulkMsg-${kind}`);
+  if (msg) { msg.className = "msg"; msg.textContent = "Cancelling…"; }
+  try {
+    await post("/api/missing/cancel", { items: ids.map(id => ({ kind, id })) });
+    ids.forEach(id => { delete state.missingSelection[`${kind}-${id}`]; delete state.missingExpanded[`${kind}-${id}`]; delete state.missingDiagnosis[`${kind}-${id}`]; });
+    if (kind === "movie") state.missingMovies = await api("/api/missing/movies");
+    else state.missingEpisodes = await api("/api/missing/episodes");
+    state.overview.missing_health = (await api("/api/overview")).missing_health;
+    render();
+  } catch (e) {
+    if (msg) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+    btn.disabled = false;
+  }
+}
+async function cancelSingleMissing(kind, id, btn) {
+  if (!confirm(`Stop searching for this ${kind}?\n\nThis unmonitors it in Radarr/Sonarr. You can re-monitor it later from there directly.`)) return;
+  btn.disabled = true;
+  try {
+    await post("/api/missing/cancel", { items: [{ kind, id }] });
+    const key = `${kind}-${id}`;
+    delete state.missingSelection[key]; delete state.missingExpanded[key]; delete state.missingDiagnosis[key];
+    if (kind === "movie") state.missingMovies = await api("/api/missing/movies");
+    else state.missingEpisodes = await api("/api/missing/episodes");
+    state.overview.missing_health = (await api("/api/overview")).missing_health;
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.disabled = false;
+  }
+}
+function renderMissingDiagnosis(kind, id, item, label, diag) {
+  const header = `<div class="explain-item" style="margin-bottom:12px">
+    ${poster(item.poster_url, label, true)}
+    <div class="tx" style="flex:1">
+      <b>${esc(label)}</b>
+      <div style="margin-top:8px"><button class="act danger" onclick="cancelSingleMissing('${kind}', ${id}, this)">Cancel search for this</button></div>
+    </div>
+  </div>`;
+  if (!diag) return header + '<p class="hint">Checking indexers…</p>';
+  if (diag.error) return header + `<p class="hint">✗ ${esc(diag.error)}</p>`;
+  if (diag.total_found === 0) {
+    return header + '<p class="hint">✓ Checked — no release found on any configured indexer right now. Nothing to compromise on here; try again later, or check your indexers are healthy.</p>';
+  }
+  const reasons = diag.top_reasons.map(([r,n]) => `${esc(r)} (${n}×)`).join(", ");
+  let html = header + `<p class="hint">Found ${diag.total_found} release${diag.total_found===1?"":"s"} — ${diag.grabbable_now} would be grabbed automatically on the next search.${diag.top_reasons.length ? ` Most common reason the rest were skipped: ${reasons}.` : ""}</p>`;
+  html += `<div class="tblwrap"><table><tr><th>Release</th><th>Quality</th><th class="num">Size</th><th class="num">Seeders</th><th>Status</th><th></th></tr>`;
+  diag.candidates.slice(0, 20).forEach(c => {
+    const why = (c.rejections || []).join("; ");
+    html += `<tr>
+      <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.title)}">${esc(c.title)}</td>
+      <td>${esc(c.quality || "—")}</td>
+      <td class="num">${c.size_bytes ? fmtGB(c.size_bytes) : "—"}</td>
+      <td class="num">${c.seeders ?? "—"}</td>
+      <td>${c.rejected ? `<span class="hint" title="${esc(why)}">rejected: ${esc((c.rejections||[])[0] || "unknown reason")}</span>` : '<span style="color:var(--good)">✓ would grab</span>'}</td>
+      <td>${c.rejected ? `<button class="act" onclick="grabMissingRelease('${kind}', ${id}, ${jsStr(c.title)}, this)">Grab anyway</button>` : ""}</td>
+    </tr>`;
+    if (c.rejected && c.size_limit) {
+      html += `<tr><td colspan="6">${renderSizeLimitSlider(kind, id, c)}</td></tr>`;
+    }
+  });
+  html += `</table></div>`;
+  return html;
+}
+function renderSizeLimitSlider(kind, id, c) {
+  const sl = c.size_limit;
+  const app = kind === "movie" ? "radarr" : "sonarr";
+  const floor = sl.current_preferred + 1;
+  const sliderMax = Math.max(Math.round(sl.candidate_mb_per_min * 1.15), Math.round(sl.current_max * 1.6), floor + 5);
+  const uid = `sl-${kind}-${id}-${sl.group_key}`.replace(/[^a-zA-Z0-9_-]/g, "");
+  return `<div class="note" style="margin:6px 0">
+    <span class="ni">📏</span>
+    <div style="flex:1">
+      <b>${esc(c.quality)}</b> is ${sl.candidate_mb_per_min} MB/min — your current <b>${esc(sl.group_label)} Limit</b> (Quality Sizes) is ${sl.current_max} MB/min, so this release is skipped for size alone. Drag right to raise the Limit and let it through.
+      <div style="margin:10px 0 4px">
+        <input type="range" id="${uid}" min="${floor}" max="${sliderMax}" step="1" value="${sl.current_max}"
+          oninput="sizeLimitSlide('${uid}', ${sl.candidate_mb_per_min})">
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+        <span>${sl.current_preferred} (target)</span>
+        <span id="${uid}-val">${sl.current_max} MB/min</span>
+        <span>${sliderMax}</span>
+      </div>
+      <span class="msg" id="${uid}-msg"></span>
+      <div class="controls" style="margin-top:8px">
+        <button class="act primary" onclick="saveSizeLimit('${app}', '${sl.group_key}', ${sl.current_preferred}, '${uid}', '${kind}', ${id}, this)">Raise Limit &amp; allow this release</button>
+      </div>
+    </div>
+  </div>`;
+}
+function sizeLimitSlide(uid, candidateRate) {
+  const el = $("#" + uid);
+  const val = Number(el.value);
+  $("#" + uid + "-val").textContent = val + " MB/min" + (val >= candidateRate ? " ✓ would allow this release" : "");
+}
+async function saveSizeLimit(app, groupKey, preferred, uid, kind, id, btn) {
+  const newMax = Number($("#" + uid).value);
+  const msg = $("#" + uid + "-msg");
+  if (newMax <= preferred) {
+    msg.className = "msg err"; msg.textContent = `Limit must stay above the target (${preferred} MB/min) — drag further right.`;
+    return;
+  }
+  btn.disabled = true;
+  msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    await post("/api/quality", { app, groups: [{ key: groupKey, preferred, max: newMax }] });
+    state.quality = null;
+    msg.className = "msg ok"; msg.textContent = "✓ Limit raised — re-checking this item…";
+    const key = `${kind}-${id}`;
+    state.missingDiagnosis[key] = await fetchMissingDiagnosis(kind, id);
+    render();
+  } catch (e) {
+    msg.className = "msg err"; msg.textContent = "✗ " + e.message;
+    btn.disabled = false;
+  }
+}
+async function fetchMissingDiagnosis(kind, id) {
+  return api(`/api/missing/diagnose?kind=${kind}&id=${id}`);
+}
+async function toggleMissingExpand(ev, kind, id) {
+  if (ev.target.closest("input, button, a")) return;
+  const key = `${kind}-${id}`;
+  state.missingExpanded[key] = !state.missingExpanded[key];
+  render();
+  if (state.missingExpanded[key] && !state.missingDiagnosis[key]) {
+    try {
+      state.missingDiagnosis[key] = await fetchMissingDiagnosis(kind, id);
+    } catch (e) {
+      state.missingDiagnosis[key] = { total_found: 0, error: e.message };
+    }
+    render();
+  }
+}
+async function grabMissingRelease(kind, id, title, btn) {
+  if (!confirm(`Grab this release anyway?\n\n${title}\n\nThis overrides the reason it was normally skipped (wrong size, low seeders, CAM quality, language, etc.) — you're deciding that tradeoff is worth it for this one. Continue?`)) return;
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = "Checking it's still available…";
+  const key = `${kind}-${id}`;
+  try {
+    // Re-fetch fresh instead of trusting whatever was on screen -- release
+    // guids from indexers (especially usenet) are short-lived, and by the
+    // time someone reads the rejection reasons and decides to compromise,
+    // the row they're clicking could be minutes old. Grabbing a stale guid
+    // is exactly what produced a Radarr-side 500 here (confirmed live).
+    const fresh = await fetchMissingDiagnosis(kind, id);
+    state.missingDiagnosis[key] = fresh;
+    const match = fresh.candidates.find(c => c.title === title && c.rejected);
+    if (!match) {
+      alert("That release is no longer available (it may have expired, or already been grabbed) — refreshed the list, take a look.");
+      render();
+      return;
+    }
+    btn.textContent = "Grabbing…";
+    await post("/api/missing/grab", { kind, guid: match.guid, indexer_id: match.indexer_id });
+    btn.textContent = "✓ Grabbed";
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+// -------------------------------------------------------------- upcoming tab
+function rUpcoming() {
+  const movies = state.upcomingMovies || [];
+  const shows = state.upcomingShows || [];
+  return `
+  <div class="note"><span class="ni">🗓️</span><div>Monitored movies and shows Radarr/Sonarr are watching for, that genuinely don't exist as a release yet. Kept separate from <b>Missing Content</b> on purpose — nothing here is broken or worth searching for, it's just not out. Grabbing will happen automatically the moment a real release shows up.</div></div>
+  <div class="card">
+    <h2>Movies not yet released (${movies.length})</h2>
+    <p class="hint">Sorted soonest-known first. "TBA" means no release date is known at all yet.</p>
+    ${movies.length ? `<div class="tblwrap"><table><tr><th>Title</th><th>Expected</th></tr>
+      ${movies.map(m => `<tr><td>${esc(m.title)}${m.year ? ` <span class="hint">(${m.year})</span>` : ""}</td><td>${esc(m.expected_label)}</td></tr>`).join("")}
+    </table></div>` : `<p class="hint">Nothing waiting here right now.</p>`}
+  </div>
+  <div class="card">
+    <h2>Shows with an upcoming episode (${shows.length})</h2>
+    <p class="hint">Series with a next-episode air date already scheduled. Once it airs, it moves into the normal search/grab flow like everything else — this is just visibility into what's coming.</p>
+    ${shows.length ? `<div class="tblwrap"><table><tr><th>Series</th><th>Next episode</th></tr>
+      ${shows.map(s => `<tr><td>${esc(s.title)}</td><td>${fmtDate(s.next_airing)}</td></tr>`).join("")}
+    </table></div>` : `<p class="hint">Nothing scheduled right now.</p>`}
+  </div>`;
+}
+
+// -------------------------------------------------------------- downloads tab
+function protocolChip(p) {
+  return p === "usenet"
+    ? `<span class="chip"><span class="dot" style="background:var(--blue)"></span>📰 NZB</span>`
+    : `<span class="chip"><span class="dot" style="background:var(--good)"></span>🧲 Torrent</span>`;
+}
+function fmtTimeleft(t) {
+  if (!t) return "—";
+  let days = 0, hms = t;
+  if (t.includes(".")) { const [d, rest] = t.split("."); days = Number(d); hms = rest; }
+  const [h, m] = hms.split(":").map(Number);
+  const hours = days * 24 + (h || 0);
+  if (hours > 0) return `${hours}h ${m || 0}m`;
+  return `${m || 0}m`;
+}
+function rDownloads() {
+  const items = state.downloads || [];
+  const stuck = items.filter(d => d.phase === "stuck");
+  const blocked = items.filter(d => d.phase === "import_blocked");
+  const downloading = items.filter(d => d.phase === "downloading" || d.phase === "waiting");
+  // import_blocked items get their own always-visible "Needs attention" card
+  // below (same treatment as Stuck) -- deliberately excluded here so they
+  // don't also show a second time inside the Finished tab.
+  const finished = items.filter(d => d.phase === "importing");
+  const tab = state.downloadsTab;
+  const autoFix = state.recSettings.downloads_auto_fix_enabled;
+  const autoCleanup = state.recSettings.downloads_auto_cleanup_blocked_enabled;
+  const blockedGb = blocked.reduce((s, d) => s + (d.size_bytes || 0), 0);
+  return `
+  <div class="card">
+    <h2>Downloads</h2>
+    <p class="hint">Live view of everything Radarr and Sonarr are currently pulling down, across both qBittorrent and SABnzbd.</p>
+    <div class="toggle-row" onclick="toggleDownloadsAutoFix()">
+      <div class="switch ${autoFix ? "on" : ""}"></div>
+      <span>Automatically fix stuck downloads</span>
+    </div>
+    <p class="hint" style="margin-top:6px">${autoFix
+      ? "On: a download reporting a real error, or with zero progress for 30+ minutes, is cancelled, blocklisted (so the same release won't just get re-grabbed), and replaced — preferring the opposite protocol from whatever just failed. Items still finishing up (import/quality checks) are never touched by this."
+      : "Off: stuck downloads are still flagged below, but nothing is cancelled automatically — use \"Fix now\" on an item instead."}</p>
+    <div class="toggle-row" style="margin-top:14px" onclick="toggleDownloadsCleanup()">
+      <div class="switch ${autoCleanup ? "on" : ""}"></div>
+      <span>Automatically fix or clear downloads that won't import</span>
+    </div>
+    <p class="hint" style="margin-top:6px">${autoCleanup
+      ? "On: a completed download Radarr/Sonarr has permanently declined to import is first checked for an unambiguous auto-import fix (common with obfuscated-filename releases their own matcher can't parse but their Manual Import lookup still can) — if that works, it's imported automatically, no action needed. If not (season packs, ambiguous matches, a genuinely better file already exists), it's just cleared from the queue so it stops showing as an error, with the file left on disk in case you want to import it by hand via Radarr/Sonarr's Manual Import screen. Use \"Remove &amp; free space\" on an item when you're done with it, to actually delete the file."
+      : "Off: these are flagged below (\"Needs attention\") but left in place — use \"Try auto-import\" or \"Remove &amp; free space\" per item, or turn this on."}</p>
+  </div>
+  ${stuck.length ? `<div class="card">
+    <h2>⚠ Stuck (${stuck.length})</h2>
+    <div style="display:grid;gap:10px">${stuck.map(rDownloadRow).join("")}</div>
+  </div>` : ""}
+  ${blocked.length ? `<div class="card">
+    <h2>🚫 Needs attention — won't import (${blocked.length})</h2>
+    <p class="hint">Finished downloading, but Radarr/Sonarr already decided not to import these — usually because a better copy is already in your library. They'll sit here taking up space (${fmtGB(blockedGb)} total) until removed.</p>
+    <div style="display:grid;gap:10px">${blocked.map(rDownloadRow).join("")}</div>
+  </div>` : ""}
+  <div class="card">
+    <div class="segmented">
+      <button class="${tab === "Downloading" ? "on" : ""}" onclick="state.downloadsTab='Downloading'; render()">Downloading (${downloading.length})</button>
+      <button class="${tab === "Finished" ? "on" : ""}" onclick="state.downloadsTab='Finished'; render()">Finished (${finished.length})</button>
+    </div>
+    <div style="display:grid;gap:10px;margin-top:14px">
+      ${tab === "Downloading"
+        ? (downloading.length ? downloading.map(rDownloadRow).join("") : '<p class="hint">Nothing downloading right now.</p>')
+        : (finished.length ? finished.map(rDownloadRow).join("") : '<p class="hint">Nothing finished right now.</p>')}
+    </div>
+  </div>`;
+}
+function rDownloadRow(d) {
+  const pct = d.progress_pct ?? 0;
+  // download_id can be legitimately absent from Radarr/Sonarr's own data;
+  // jsStr() on undefined would render the literal string "undefined" into
+  // the onclick handler, so fall back to an empty string explicitly.
+  const did = d.download_id || "";
+  let body, action = "";
+  if (d.phase === "stuck") {
+    body = `<div class="hint" style="color:var(--critical);margin-top:4px">⚠ ${esc(d.reason || "Stuck")}</div>`;
+    action = `<button class="act danger" onclick="fixStuckDownload('${d.app}', ${d.queue_id}, this)">Fix now</button>`;
+  } else if (d.phase === "import_blocked") {
+    body = `<div class="hint" style="color:var(--warn);margin-top:4px">🚫 ${esc(d.reason || "Won't import")}</div>`;
+    action = `<div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="act" onclick="tryManualImport('${d.app}', ${jsStr(did)}, ${d.episode_id ?? "null"}, ${d.movie_id ?? "null"}, this)">Try auto-import</button>
+      <button class="act danger" onclick="removeBlockedDownload('${d.app}', ${d.queue_id}, ${jsStr(d.title)}, ${d.size_bytes || 0}, ${jsStr(did)}, this)">Remove &amp; free space (${fmtGB(d.size_bytes || 0)})</button>
+    </div>`;
+  } else if (d.phase === "importing") {
+    body = `<div class="hint" style="color:var(--good-text);margin-top:4px">✓ Finished — importing…</div>`;
+  } else if (d.phase === "waiting") {
+    body = `<div class="hint" style="margin-top:4px">⏳ Waiting in queue — other downloads are ahead of it right now.</div>`;
+    action = `<button class="act" onclick="cancelDownload('${d.app}', ${d.queue_id}, ${jsStr(d.title)}, ${d.size_bytes || 0}, ${jsStr(did)}, this)">Cancel</button>`;
+  } else {
+    body = `<div style="margin-top:6px;background:var(--surface-2);border-radius:999px;height:8px;overflow:hidden">
+             <div class="progress-fill" style="width:${pct}%"></div>
+           </div>
+           <div class="hint" style="margin-top:3px">${pct.toFixed(1)}% · ${fmtTimeleft(d.timeleft)} remaining · ${esc(d.indexer || "")}</div>`;
+    action = `<button class="act" onclick="cancelDownload('${d.app}', ${d.queue_id}, ${jsStr(d.title)}, ${d.size_bytes || 0}, ${jsStr(did)}, this)">Cancel</button>`;
+  }
+  const borderColor = d.phase === "stuck" ? "var(--critical)" : d.phase === "import_blocked" ? "var(--warn)" : "transparent";
+  return `<div class="tierrow" style="border-left:3px solid ${borderColor};padding-left:10px">
+    <div class="grow">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${protocolChip(d.protocol)}
+        <b style="font-size:13px">${esc(d.title)}</b>
+      </div>
+      ${body}
+    </div>
+    ${action}
+  </div>`;
+}
+async function toggleDownloadsAutoFix() {
+  const next = !state.recSettings.downloads_auto_fix_enabled;
+  state.recSettings.downloads_auto_fix_enabled = next;
+  render();
+  try {
+    await post("/api/downloads/auto-fix-settings", { enabled: next });
+  } catch (e) {
+    state.recSettings.downloads_auto_fix_enabled = !next;
+    alert("Failed to save: " + e.message);
+    render();
+  }
+}
+async function toggleDownloadsCleanup() {
+  const next = !state.recSettings.downloads_auto_cleanup_blocked_enabled;
+  state.recSettings.downloads_auto_cleanup_blocked_enabled = next;
+  render();
+  try {
+    await post("/api/downloads/cleanup-settings", { enabled: next });
+  } catch (e) {
+    state.recSettings.downloads_auto_cleanup_blocked_enabled = !next;
+    alert("Failed to save: " + e.message);
+    render();
+  }
+}
+async function fixStuckDownload(app, queueId, btn) {
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = "Fixing…";
+  try {
+    const res = await post("/api/downloads/resolve", { app, queue_id: queueId });
+    alert(res.ok
+      ? `Replaced with a ${res.picked_protocol} release: ${res.picked_title}`
+      : `Cancelled, but no alternative found: ${res.error}`);
+    state.downloads = await api("/api/downloads");
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+async function _removeDownloadCommon(app, queueId, title, sizeBytes, downloadId, btn, confirmMsg, busyText) {
+  if (!confirm(confirmMsg)) return;
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = busyText;
+  try {
+    await post("/api/downloads/remove", {
+      app, queue_id: queueId, title, size_bytes: sizeBytes,
+      download_id: downloadId || null, delete_file: true,
+    });
+    state.downloads = await api("/api/downloads");
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+function cancelDownload(app, queueId, title, sizeBytes, downloadId, btn) {
+  return _removeDownloadCommon(app, queueId, title, sizeBytes, downloadId, btn,
+    `Cancel "${title}"? This removes it from the download queue and deletes any partial file.`, "Cancelling…");
+}
+function removeBlockedDownload(app, queueId, title, sizeBytes, downloadId, btn) {
+  return _removeDownloadCommon(app, queueId, title, sizeBytes, downloadId, btn,
+    `"${title}" finished downloading but can't be imported, so it's just wasting space. Remove it and delete the file? This can't be undone.`, "Removing…");
+}
+// Forces the same "Manual Import" Radarr/Sonarr's own UI offers -- their
+// automated pipeline gave up (e.g. an obfuscated release it can't parse),
+// but their Manual Import lookup can often still match the file correctly.
+// Only succeeds when that match is completely unambiguous; otherwise
+// res.ok is false with a human-readable reason to show instead.
+async function tryManualImport(app, downloadId, episodeId, movieId, btn) {
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = "Importing…";
+  try {
+    const res = await post("/api/downloads/manual-import", {
+      app, download_id: downloadId, episode_id: episodeId, movie_id: movieId,
+    });
+    if (res.ok) {
+      state.downloads = await api("/api/downloads");
+      render();
+    } else {
+      alert(`Couldn't auto-import: ${res.reason || "unknown reason"}. You can still try Radarr/Sonarr's own Manual Import screen, or remove it here.`);
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  } catch (e) {
+    alert("Failed: " + e.message);
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+// Independent of which tab is active -- polls every 5s while Downloads is
+// open (live progress feel), 30s otherwise (just enough to keep the sidebar
+// badge current without hammering Radarr/Sonarr's queue API for no reason).
+// Scoped DOM update when off-tab (same discipline as the missing-content
+// checkbox fix): never calls the full render() from a background timer the
+// user isn't looking at.
+function updateDownloadsBadge() {
+  const el = $("#downloadsBadge");
+  if (!el) return;
+  // Hidden while actually viewing Downloads -- you're already looking at
+  // exactly what the badge would be telling you.
+  if (state.tab === "Downloads") { el.style.display = "none"; return; }
+  const count = (state.downloads || []).filter(d => d.phase === "downloading").length;
+  el.textContent = count > 99 ? "99+" : String(count);
+  el.style.display = count > 0 ? "inline-flex" : "none";
+}
+async function pollDownloads() {
+  try {
+    state.downloads = await api("/api/downloads");
+  } catch (e) { console.error("pollDownloads failed, retrying next tick:", e); }
+  if (state.tab === "Downloads") render();
+  else updateDownloadsBadge();
+  setTimeout(pollDownloads, state.tab === "Downloads" ? 5000 : 30000);
+}
+function rOrphanedContent() {
+  const auto = state.recSettings.orphan_auto_apply_enabled;
+  return `<div class="card" id="orphanCard">
+    <h2>Untracked content</h2>
+    <p class="hint">Downloaded movie/TV files Radarr and Sonarr don't know about. Matched against TheTVDB/TMDB and the file's real runtime, not just the folder name.</p>
+    <button class="act" onclick="checkOrphans(this)">Check for untracked content</button>
+    <div class="toggle-row" style="margin-top:14px" onclick="toggleOrphanAuto()">
+      <div class="switch ${auto ? "on" : ""}"></div>
+      <span>Auto-add high-confidence matches (title + year + runtime all agree)</span>
+    </div>
+    <p class="hint" style="margin-top:6px">${auto
+      ? "On: high-confidence matches are added the moment they're found — by this check, and again every 6 hours in the background. Nothing else is ever touched automatically."
+      : "Off: every match, however confident, waits here for you to confirm."}</p>
+    <div id="orphanResults">${state.orphans ? renderOrphanResults(state.orphans) : ""}</div>
+  </div>`;
+}
+async function toggleOrphanAuto() {
+  const next = !state.recSettings.orphan_auto_apply_enabled;
+  state.recSettings.orphan_auto_apply_enabled = next;
+  render();
+  try {
+    await post("/api/orphans/auto-settings", { enabled: next });
+  } catch (e) {
+    state.recSettings.orphan_auto_apply_enabled = !next;
+    alert("Failed to save: " + e.message);
+    render();
+  }
+}
+async function checkOrphans(btn) {
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = "Checking…";
+  const results = $("#orphanResults");
+  results.innerHTML = '<p class="hint">Scanning folders and looking up matches — this can take a little while.</p>';
+  // A fresh scan can find a different set of folders than last time (resolved
+  // items disappear, new ones appear) -- clear stale selections rather than
+  // letting old entries linger in state.orphanSelection forever. Keying by
+  // folder name (below) already prevents them from misattaching to the wrong
+  // item even without this, but there's no reason to keep them around.
+  state.orphanSelection = {};
+  state.orphanExpanded = {};
+  state.orphanTab = null;
+  try {
+    const res = await post("/api/orphans/check", {});
+    state.orphanApplied = res.applied;
+    state.orphans = { movies: res.movies, tv: res.tv, truncated: res.truncated, duplicate_leftovers: res.duplicate_leftovers };
+    results.innerHTML = renderOrphanResults(state.orphans);
+  } catch (e) {
+    results.innerHTML = `<p class="hint">✗ ${esc(e.message)}</p>`;
+  }
+  btn.disabled = false;
+  btn.textContent = original;
+}
+function _flattenOrphans(d) {
+  // Selection keys are `${kind}-${folder}` (folder is a stable identity --
+  // unique within its kind), not list position. A previous version keyed by
+  // array index, which meant a re-fetch that changed the list's order or
+  // contents could silently reattach an old checked/unchecked selection to a
+  // completely different item at the same index.
+  return [
+    ...d.movies.map(it => ({ ...it, kind: "movie" })),
+    ...d.tv.map(it => ({ ...it, kind: "tv" })),
+  ];
+}
+function _orphanGroups(d) {
+  const flat = _flattenOrphans(d);
+  return {
+    ready: flat.filter(it => it.suggestion && it.suggestion.confidence === "high"),
+    review: flat.filter(it => !it.suggestion || it.suggestion.confidence !== "high"),
+  };
+}
+function renderOrphanResults(d) {
+  const total = d.movies.length + d.tv.length;
+  const applied = state.orphanApplied || [];
+  const leftovers = (d.duplicate_leftovers?.movies || 0) + (d.duplicate_leftovers?.tv || 0);
+  let html = "";
+  if (applied.length) {
+    html += `<p class="hint" style="color:var(--good)">✓ Added ${applied.length} automatically (high confidence): ${applied.map(a => esc(a.folder)).join(", ")}</p>`;
+  }
+  if (leftovers) {
+    html += `<p class="hint">Skipped ${leftovers} folder${leftovers === 1 ? "" : "s"} that already exist in Radarr/Sonarr under a different name or path — redundant leftovers, not addable.</p>`;
+  }
+  if (total === 0) {
+    html += applied.length || leftovers ? "" : '<p class="hint">✓ Nothing found — every real downloaded file is tracked by Radarr or Sonarr.</p>';
+    return html;
+  }
+  html += `<p class="hint">Found ${total} item${total === 1 ? "" : "s"} Radarr/Sonarr doesn't know about`
+    + `${d.truncated ? " (first batch shown — resolve these, then check again for more)" : ""}.</p>`;
+  const { ready, review } = _orphanGroups(d);
+  // renderOrphanGroup seeds default selections (high-confidence -> pre-checked)
+  // as a side effect on first render, so state.orphanTab's default and any
+  // count below must be read AFTER this, not before.
+  if (!state.orphanTab) state.orphanTab = review.length ? "review" : "ready";
+  html += orphanTabBar(ready.length, review.length);
+  if (state.orphanTab === "ready") {
+    html += ready.length ? renderOrphanGroup("ready", ready,
+      "Title, year, and the file's actual runtime all agree.")
+      : '<p class="hint">Nothing waiting here right now.</p>';
+  } else {
+    html += review.length ? renderOrphanGroup("review", review,
+      "Ambiguous title, unverified or mismatched runtime, or no match found — click a title for the poster and summary before deciding.")
+      : '<p class="hint">Nothing waiting here right now.</p>';
+  }
+  const selectedCount = Object.values(state.orphanSelection).filter(Boolean).length;
+  if (selectedCount > 0) {
+    html += `<div class="dup-actions">
+      <button class="act primary" onclick="bulkAddOrphans(this)">Add ${selectedCount} selected</button>
+      <span class="msg" id="orphanBulkMsg"></span>
+    </div>`;
+  }
+  return html;
+}
+function orphanTabBar(readyCount, reviewCount) {
+  const tabs = [["review", `Needs review (${reviewCount})`], ["ready", `Ready to add (${readyCount})`]];
+  return `<div class="segmented" style="margin:10px 0">${tabs.map(([v, l]) =>
+    `<button class="${state.orphanTab === v ? "on" : ""}" onclick="state.orphanTab='${v}'; render()">${l}</button>`).join("")}</div>`;
+}
+function orphanConfidenceChip(s) {
+  if (!s) return "";
+  if (s.confidence === "high") return chip({cls:"good", icon:"✓", label:"high confidence"});
+  if (s.runtime_verified === false) return chip({cls:"critical", icon:"⚠", label:"runtime doesn't match"});
+  return chip({cls:"warn", icon:"?", label:"double-check"});
+}
+function renderOrphanGroup(groupId, items, hint) {
+  // Seed default selections BEFORE computing allChecked below -- it reads
+  // state.orphanSelection, so must run after this seeding, not before, or
+  // the header checkbox is wrong on the very first render.
+  const rows = items.map(it => {
+    const s = it.suggestion;
+    const key = `${it.kind}-${it.folder}`;
+    if (s && !(key in state.orphanSelection)) state.orphanSelection[key] = s.confidence === "high";
+    const checked = !!state.orphanSelection[key];
+    const expanded = !!state.orphanExpanded[key];
+    const typeTag = it.kind === "movie" ? "🎬" : "📺";
+    const sugText = s
+      ? `${esc(s.title)}${s.year ? " (" + s.year + ")" : ""} ${orphanConfidenceChip(s)}`
+      : '<span class="hint">no match found</span>';
+    const cbHtml = s ? `<input type="checkbox" class="checkbox" ${checked ? "checked" : ""} onchange="setOrphanChecked('${it.kind}', ${jsStr(it.folder)}, this.checked)">` : "";
+    let detailRow = "";
+    if (expanded) {
+      const body = s
+        ? `${poster(s.poster_url, s.title, true)}<div class="tx"><b>${esc(s.title)}${s.year ? " (" + s.year + ")" : ""}</b>
+            <span>${esc(s.overview || "No summary available.")}</span>
+            <span class="hint">Actual folder: ${esc(it.folder)}</span></div>`
+        : `<div class="tx"><b>No match found</b><span>TheTVDB/TMDB had nothing matching this folder name. Check the folder is named correctly, or leave it — nothing here can be added until it matches something.</span></div>`;
+      detailRow = `<tr class="orphan-detail"><td></td><td colspan="3"><div class="explain-item">${body}</div></td></tr>`;
+    }
+    return `<tr class="itemrow" onclick="toggleOrphanExpand(event, ${jsStr(it.kind)}, ${jsStr(it.folder)})"><td>${cbHtml}</td><td>${typeTag}</td><td>${esc(it.folder)}</td><td>${sugText}</td></tr>${detailRow}`;
+  }).join("");
+  const selectable = items.filter(it => it.suggestion);
+  const allChecked = selectable.length > 0 && selectable.every(it => state.orphanSelection[`${it.kind}-${it.folder}`]);
+  return `<p class="hint" style="margin:2px 0 8px">${esc(hint)}</p>
+  ${selectable.length ? `<button class="act" style="margin-bottom:8px" onclick="orphanSelectAllGroup('${groupId}', ${!allChecked})">${allChecked ? "Clear all" : "Select all"}</button>` : ""}
+  <div class="tblwrap"><table><tr><th></th><th></th><th>Folder</th><th>Suggested match</th></tr>${rows}</table></div>`;
+}
+function orphanSelectAllGroup(groupId, val) {
+  const { ready, review } = _orphanGroups(state.orphans);
+  const items = groupId === "ready" ? ready : review;
+  items.forEach(it => { if (it.suggestion) state.orphanSelection[`${it.kind}-${it.folder}`] = val; });
+  render();
+}
+function setOrphanChecked(kind, folder, val) {
+  state.orphanSelection[`${kind}-${folder}`] = val;
+  render();
+}
+function toggleOrphanExpand(ev, kind, folder) {
+  if (ev.target.closest("input, button, a")) return;
+  const key = `${kind}-${folder}`;
+  state.orphanExpanded[key] = !state.orphanExpanded[key];
+  render();
+}
+async function bulkAddOrphans(btn) {
+  const chosen = [];
+  ["movie", "tv"].forEach(kind => {
+    const list = kind === "movie" ? state.orphans.movies : state.orphans.tv;
+    list.forEach(it => {
+      if (it.suggestion && state.orphanSelection[`${kind}-${it.folder}`]) {
+        chosen.push({ kind, folder: it.folder, id: it.suggestion.id, label: it.suggestion.title + (it.suggestion.year ? ` (${it.suggestion.year})` : "") });
+      }
+    });
+  });
+  if (!chosen.length) { alert("Nothing selected."); return; }
+  if (!confirm(`Add ${chosen.length} item${chosen.length === 1 ? "" : "s"} to Radarr/Sonarr?\n\n`
+    + chosen.map(c => `• ${c.label} — ${c.folder}`).join("\n")
+    + `\n\nThis won't search for anything new — it just tells Radarr/Sonarr to recognize what's already there.`)) return;
+  btn.disabled = true;
+  const msg = $("#orphanBulkMsg"); msg.className = "msg"; msg.textContent = "Adding…";
+  try {
+    const body = { items: chosen.map(({ kind, folder, id }) => ({ kind, folder, id })) };
+    const res = await post("/api/orphans/bulk-add", body);
+    const failed = res.results.filter(r => !r.ok);
+    msg.className = failed.length ? "msg err" : "msg ok";
+    msg.textContent = failed.length
+      ? `✗ ${failed.length} of ${chosen.length} failed: ${failed.map(f => f.error).join("; ")}`
+      : `✓ Added ${res.results.length}`;
+    state.orphanSelection = {};
+    state.orphanExpanded = {};
+    state.orphanApplied = null;
+    state.orphans = await api("/api/orphans");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function wireSim() {
+  const upd = () => {
+    const gb = Number($("#simsize").value);
+    $("#simval").textContent = gb + " GB";
+    const sim = simulate(gb * 1e9);
+    let html = `<p>Free space after download: <b>${sim.freePct.toFixed(1)}%</b> — `;
+    if (sim.tier == null) html += `still above every cleanup tier. <span class="chip"><span class="dot" style="background:var(--good)"></span>● nothing gets deleted</span></p>`;
+    else {
+      html += `crosses the <b>&lt;${sim.tier}%</b> tier (limit: unwatched older than ${sim.maxAge} days).</p>`;
+      if (!sim.deletions.length) html += `<p class="hint">No unwatched content is old enough to delete — Janitorr would stay under the threshold until something ages past ${sim.maxAge} days.</p>`;
+      else html += `<div class="tblwrap"><table><tr><th>Would delete (in order)</th><th class="num">Size</th><th class="num">Age (days)</th></tr>
+        ${sim.deletions.map(i => `<tr><td>${esc(i.label)}</td><td class="num">${fmtGB(i.size)}</td><td class="num">${Math.round(i.age)}</td></tr>`).join("")}
+        </table></div><p class="hint">Total freed: ${fmtGB(sim.freed)}</p>`;
+    }
+    $("#simout").innerHTML = html;
+  };
+  $("#simsize").addEventListener("input", upd); upd();
+}
+
+// ------------------------------------------------------------- quality tab
+function rQuality() {
+  const cards = [["radarr", "Movies (Radarr)", 120, "2 h movie"],
+                 ["sonarr", "TV (Sonarr)", 45, "45 min episode"]]
+    .map(([app, title, mins, unit]) => {
+      const groups = state.quality[app];
+      const primary = groups.filter(g => g.primary);
+      const advanced = groups.filter(g => !g.primary);
+      const open = state.showAdvanced[app];
+      return `<div class="card"><h2>${title}</h2>
+      <p class="hint"><b>Target</b> = the file size we try to get. <b>Limit</b> = the biggest file we'll ever accept — anything larger is automatically skipped, no matter how good the quality. Hit Save and the change applies right away, both here and in the underlying app.</p>
+      <div id="prim-${app}">${primary.map(g => qualityRow(app, g, mins, unit)).join("")}</div>
+      <button class="disclosure ${open ? "open" : ""}" onclick="toggleAdvanced('${app}')">
+        <span class="chev">▸</span> ${open ? "Hide" : "Show"} ${advanced.length} rarely-used sizes (4K, Blu-ray, fallback qualities)</button>
+      <div class="advgroup ${open ? "open" : ""}" id="adv-${app}">${advanced.map(g => qualityRow(app, g, mins, unit)).join("")}</div>
+      <div class="controls" style="margin-top:14px">
+        <button class="act primary" onclick="saveQuality('${app}', this)">Save ${title.split(" ")[0].toLowerCase()} sizes</button>
+        <span class="msg" id="qmsg-${app}"></span>
+      </div></div>`;
+    }).join("");
+  return `<div class="note"><span class="ni">💡</span><div>Change quality sizes <b>here only</b> — never in Radarr's/Sonarr's own Settings. Recyclarr re-syncs from this page's YAML every night and silently overwrites anything edited directly in their UI.</div></div>`
+    + cards + `<div class="card"><h2>Force a sync now</h2>
+    <p class="hint">Saving above already applies instantly — this just re-runs Recyclarr's own sync for peace of mind (it also runs automatically every night).</p>
+    <button class="act" onclick="runSync(this)">Run sync now</button><span class="msg" id="syncmsg"></span>
+    <pre class="out" id="syncout" style="display:none"></pre></div>`;
+}
+function toggleAdvanced(app) {
+  state.showAdvanced[app] = !state.showAdvanced[app];
+  render();
+}
+function qualityRow(app, g, mins, unit) {
+  const gb = v => (v * mins / 1024).toFixed(1);
+  const mixedWarn = g.mixed ? ` <span class="chip"><span class="dot" style="background:var(--warn)"></span>◆ mixed — will unify on save</span>` : "";
+  const syncWarn = (!g.mixed && !g.in_sync) ? ` <span class="chip"><span class="dot" style="background:var(--warn)"></span>◆ applying…</span>` : "";
+  return `<div class="qrow" data-app="${app}" data-key="${g.key}" data-min="${g.min}" data-mins="${mins}">
+    <div class="qname">${esc(g.label)}${mixedWarn}${syncWarn}<span class="note">${esc(g.note)}</span></div>
+    <div class="sl"><label>Target <span><b class="qp-val">${g.preferred}</b> MB/min · <span class="gb qp-gb">≈ ${gb(g.preferred)} GB / ${unit}</span></span></label>
+      <input type="range" class="qp-slider" min="${Math.max(g.min,1)}" max="${Math.max(g.max*1.6, g.min+40)}" step="1" value="${g.preferred}"
+        oninput="qSlide(this,'p')"></div>
+    <div class="sl"><label>Limit <span><b class="qm-val">${g.max}</b> MB/min · <span class="gb qm-gb">≈ ${gb(g.max)} GB / ${unit}</span></span></label>
+      <input type="range" class="qm-slider" min="${Math.max(g.min,1)}" max="${Math.max(g.max*1.6, g.min+40)}" step="1" value="${g.max}"
+        oninput="qSlide(this,'m')"></div>
+  </div>`;
+}
+function qSlide(el, which) {
+  const row = el.closest(".qrow");
+  const mins = Number(row.dataset.mins);
+  const min = Number(row.dataset.min);
+  const pSlider = row.querySelector(".qp-slider"), mSlider = row.querySelector(".qm-slider");
+  let p = Number(pSlider.value), m = Number(mSlider.value);
+  if (which === "p") { if (p < min) { p = min; pSlider.value = p; } if (m <= p) { m = p + 1; mSlider.value = m; } }
+  else { if (m <= p) { p = Math.max(min, m - 1); pSlider.value = p; } }
+  const gb = v => (v * mins / 1024).toFixed(1);
+  row.querySelector(".qp-val").textContent = p; row.querySelector(".qm-val").textContent = m;
+  row.querySelector(".qp-gb").textContent = row.querySelector(".qp-gb").textContent.replace(/≈ [\d.]+ GB/, `≈ ${gb(p)} GB`);
+  row.querySelector(".qm-gb").textContent = row.querySelector(".qm-gb").textContent.replace(/≈ [\d.]+ GB/, `≈ ${gb(m)} GB`);
+}
+async function saveQuality(app, btn) {
+  const msg = $(`#qmsg-${app}`); btn.disabled = true; msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    const rows = document.querySelectorAll(`.qrow[data-app="${app}"]`);
+    const groups = [...rows].map(row => ({
+      key: row.dataset.key,
+      preferred: Number(row.querySelector(".qp-slider").value),
+      max: Number(row.querySelector(".qm-slider").value),
+    }));
+    const res = await post("/api/quality", { app, groups });
+    msg.className = "msg ok";
+    msg.textContent = res.yaml_changed.length
+      ? `✓ Saved — updated: ${res.yaml_changed.join(", ")}`
+      : "✓ No changes to save";
+    state.quality = await api("/api/quality");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+async function runSync(btn) {
+  const msg = $("#syncmsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "Running (can take a minute)…";
+  try {
+    const res = await post("/api/actions/recyclarr-sync", {});
+    msg.className = "msg ok"; msg.textContent = "✓ Done";
+    const out = $("#syncout"); out.style.display = "block"; out.textContent = res.output;
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+
+// -------------------------------------------------------------- rules tab
+function presetMatches(tiers, presets) {
+  for (const [name, p] of Object.entries(presets)) {
+    if (JSON.stringify(Object.fromEntries(Object.entries(p).map(([k,v])=>[String(k),v])))
+        === JSON.stringify(Object.fromEntries(Object.entries(tiers).map(([k,v])=>[String(k),v]))))
+      return name;
+  }
+  return null;
+}
+function tierRows(tiers, kind) {
+  return Object.keys(tiers).map(Number).sort((a,b)=>a-b).map(t => `
+    <div class="tierrow" data-kind="${kind}">
+      <span>Free space below</span>
+      <input type="number" min="1" max="99" value="${t}" class="tpct" onchange="tiersEdited()"> <span>%</span>
+      <span>→ delete unwatched ${kind === "movie" ? "movies" : "seasons"} older than</span>
+      <input type="number" min="1" max="3650" value="${tiers[t]}" class="tdays" onchange="tiersEdited()"> <span>days</span>
+      <div class="grow"><input type="range" min="7" max="730" step="1" value="${Math.min(tiers[t],730)}"
+        oninput="this.closest('.tierrow').querySelector('.tdays').value = this.value; tiersEdited()"></div>
+    </div>`).join("");
+}
+function rRules() {
+  const jt = state.janitorr, rr = state.overview.recordings_rules;
+  const linked = state.tierMode === "linked";
+  const currentPreset = linked ? presetMatches(jt.movie_expiration, jt.presets) : null;
+  const presetBtns = Object.keys(jt.presets).map(name => `
+    <button class="${currentPreset === name ? "on" : ""}" onclick="applyPreset('${name}')">${name[0].toUpperCase()+name.slice(1)}</button>
+  `).join("");
+  return `
+  <div class="card"><h2>Three separate rules on this page</h2>
+    <p class="hint"><b>1. Movie &amp; TV cleanup</b> — triggered by low free space. <b>2. DVR time limit</b> — triggered by a recording's age. <b>3. DVR size limit</b> — triggered by total recordings size. Independent rules: movie/TV cleanup never touches recordings, and vice versa.</p>
+  </div>
+  <div class="card"><h2>1. Movie &amp; TV cleanup — triggered by free space</h2>
+    <p class="hint">Pick a starting point, then fine-tune the numbers below if you want. <b>Balanced</b> is a sensible default. <b>Conservative</b> waits until space is nearly gone before deleting anything, and keeps items longer once it does. <b>Aggressive</b> starts cleaning up earlier and keeps items for a shorter time. Whichever you pick, protected items (below) are never touched.</p>
+    <div class="segmented">${presetBtns}<button class="${currentPreset ? "" : "on"}" disabled>Custom</button></div>
+
+    <div class="toggle-row" style="margin-top:18px" onclick="toggleTierMode()">
+      <div class="switch ${linked ? "" : "on"}"></div>
+      <span>Use <b>different</b> rules for TV seasons than for movies</span>
+    </div>
+
+    <h2 style="margin-top:18px">${linked ? "Movies &amp; TV seasons" : "Movies"}</h2>
+    <div id="tiers-movie">${tierRows(jt.movie_expiration, "movie")}</div>
+    ${linked ? "" : `<h2 style="margin-top:16px">TV seasons</h2><div id="tiers-season">${tierRows(jt.season_expiration, "season")}</div>`}
+
+    <div id="tierPreview"></div>
+
+    <div class="controls" style="margin-top:16px">
+      <button class="act primary" onclick="saveTiers(this)">Save &amp; restart Janitorr</button>
+      <span class="msg" id="tiermsg"></span>
+    </div>
+  </div>
+  <div class="card"><h2>What's protected — never deleted, no matter what</h2>
+    <div class="explain-list">
+      <div class="explain-item"><div class="ico">⭐</div><div class="tx"><b>Jellyfin Favorite</b><span>Star it from any profile in Jellyfin (Rob, Mom, Fefe or Greg) and it's permanently safe.</span></div></div>
+      <div class="explain-item"><div class="ico">🛡</div><div class="tx"><b>The "keep" shield</b><span>Toggle the shield icon on any row in the Movies / TV Shows tabs. Same effect as Favorite, but doesn't require opening Jellyfin.</span></div></div>
+      <div class="explain-item"><div class="ico">🎬</div><div class="tx"><b>Individual episodes are never deleted</b><span>Only whole seasons or whole movies — this stack never quietly removes single episodes out of a season you're watching.</span></div></div>
+    </div>
+  </div>
+  <div class="card"><h2>2. DVR recordings — deleted by age</h2>
+    <p class="hint">A separate app, TV Schedularr, deletes recordings on its own timer: <b>${rr.watched_days} days</b> after you finish watching one, or <b>${rr.unwatched_days} days</b> if you never watch it. Same ⭐ favorite protection applies. This number is set inside TV Schedularr, not here — this card just shows you what it's currently set to. You can delete any one recording early from the Recordings tab.${rr.enabled ? "" : " <b>⚠ this automatic timer is currently switched off.</b>"}</p></div>
+  ${rRecordingsCap()}`;
+}
+
+function rRecordingsCapBar() {
+  const sp = state.recordings && state.recordings.space;
+  if (!sp || !sp.cap_enabled || !sp.cap_bytes) return "";
+  const usedPct = Math.min(100, (sp.total_bytes / sp.cap_bytes) * 100);
+  const overStyle = sp.over_cap ? ";background:linear-gradient(90deg, var(--critical), color-mix(in srgb, var(--critical) 70%, #f0a08f))" : "";
+  const rightLabel = sp.over_cap
+    ? `${fmtGB(sp.total_bytes - sp.cap_bytes)} over limit — deleting oldest now`
+    : `${fmtGB(sp.free_until_cap_bytes)} free until the oldest recording starts deleting`;
+  return `<div class="bar" style="margin-bottom:32px">
+    <div class="fill" style="width:${usedPct}%${overStyle}"></div>
+    <div class="flabel" style="left:0">used ${fmtGB(sp.total_bytes)} of ${sp.cap_gb} GB (${usedPct.toFixed(1)}%)</div>
+    <div class="flabel" style="right:0">${rightLabel}</div>
+  </div>`;
+}
+function rRecordingsCap() {
+  const s = state.recSettings;
+  const enabled = s.recordings_cap_enabled;
+  return `<div class="card"><h2>3. DVR recordings — deleted by total size</h2>
+  <p class="hint">Separate from the age-based timer above: this caps how much disk space <b>all your recordings combined</b> are allowed to use, no matter how old or new they are. Go over the limit, and the oldest unprotected recordings are deleted one by one until you're back under it. Off by default — turn it on below if you want it.</p>
+  ${rRecordingsCapBar()}
+  <div class="toggle-row" onclick="toggleRecCap()">
+    <div class="switch ${enabled ? "on" : ""}"></div>
+    <span>Limit total recordings size</span>
+  </div>
+  <div style="${enabled ? "" : "opacity:.45;pointer-events:none"}; margin-top:14px">
+    <label style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:4px">
+      Maximum total size <b id="recCapVal" style="color:var(--ink)">${s.recordings_cap_gb} GB</b></label>
+    <input type="range" id="recCapSlider" min="10" max="2000" step="10" value="${s.recordings_cap_gb}"
+      oninput="$('#recCapVal').textContent = this.value + ' GB'">
+    <div class="controls" style="margin-top:14px">
+      <button class="act primary" onclick="saveRecCap(this)">Save limit</button>
+      <button class="act" onclick="runRecCapNow(this)">Check &amp; clean up now</button>
+      <span class="msg" id="recCapMsg"></span>
+    </div>
+  </div>
+  </div>`;
+}
+function toggleRecCap() {
+  state.recSettings.recordings_cap_enabled = !state.recSettings.recordings_cap_enabled;
+  render();
+}
+async function saveRecCap(btn) {
+  const msg = $("#recCapMsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    const body = {
+      recordings_cap_enabled: state.recSettings.recordings_cap_enabled,
+      recordings_cap_gb: Number($("#recCapSlider").value),
+    };
+    await post("/api/recordings/settings", body);
+    state.recSettings = await api("/api/recordings/settings");
+    state.recordings = await api("/api/recordings");
+    msg.className = "msg ok"; msg.textContent = "✓ Saved";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+async function runRecCapNow(btn) {
+  if (!confirm("Check recordings against the size limit right now?\n\nIf total size is over the limit, the oldest unprotected recordings will be deleted immediately (permanent) until it's back under. If you're under the limit, nothing happens.")) return;
+  const msg = $("#recCapMsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "Checking…";
+  try {
+    const res = await post("/api/recordings/enforce-cap", {});
+    msg.className = "msg ok";
+    msg.textContent = res.enforced
+      ? (res.deleted.length ? `✓ Deleted ${res.deleted.length}: ${res.deleted.join(", ")}` : "✓ Already under the limit — nothing deleted")
+      : "Limit is switched off";
+    state.recordings = await api("/api/recordings"); state.deletionLog = await api("/api/deletion-log");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+
+function rSettings() {
+  const rs = state.recSettings, jf = state.jfOverlay;
+  const statusChip = on => on ? chip({ cls: "good", icon: "●", label: "On" }) : chip({ cls: "muted", icon: "○", label: "Off" });
+  const row = (title, desc, on, tabName) => `
+    <div class="settingsrow">
+      <div class="st"><b>${esc(title)}</b><span>${esc(desc)}</span></div>
+      <div class="sr-right">${statusChip(on)}<button class="manage" onclick="switchTab('${tabName}')">Manage →</button></div>
+    </div>`;
+  return `
+  <div class="note"><span class="ni">💡</span><div>Every automatic behavior this app can do, listed here for a quick check. Each toggle actually lives on its own feature page — this is a status view with links, not a second place to flip switches, so there's only ever one source of truth per setting.</div></div>
+  <div class="card">
+    ${row("Untracked Content — auto-add", "High-confidence matches (title + year + verified runtime)", rs.orphan_auto_apply_enabled, "Untracked Content")}
+    <div class="divider"></div>
+    ${row("Missing Content — auto-search", "One show per 24h, backs off automatically", rs.missing_search_auto_enabled, "Missing Content")}
+    <div class="divider"></div>
+    ${row("Recordings — size cap", "Deletes oldest unprotected recordings over the limit", rs.recordings_cap_enabled, "Cleanup Rules")}
+    <div class="divider"></div>
+    ${row("Jellyfin — recording overlay", "Shows recording dates on tiles in the Jellyfin web player", jf.enabled, "Recordings")}
+    <div class="divider"></div>
+    ${row("Duplicates — stream vs. download cleanup", "Keeps the stream, deletes the download, on a schedule you set", true, "Duplicates")}
+  </div>`;
+}
+function rDeletionHistory() {
+  const log = state.deletionLog;
+  const kindLabel = { recording: "📼 Recording", "tv-duplicate": "📺 TV duplicate", "movie-duplicate": "🎬 Movie duplicate", "download-fix": "⬇ Download" };
+  const reasonLabel = { manual: "manual delete", "space-cap": "over size limit", "duplicate-resolve": "duplicate cleanup", auto: "auto-cleanup" };
+  return `<div class="card"><h2>Deletion history</h2>
+  <p class="hint">Newest first. Covers what this dashboard deleted directly (recordings, duplicate cleanup, download fixes) — Janitorr's own movie/TV deletions are logged separately below.</p>
+  ${log.app.length === 0 ? '<p class="hint">Nothing deleted from this app yet.</p>' : `
+  <div class="loglist">
+    ${log.app.map(e => `<div class="logrow"${e.detail ? ` title="${esc(e.detail)}"` : ""}>
+      <span class="lt">${esc((e.ts||"").slice(0,16).replace("T"," "))}</span>
+      <span class="lk">${kindLabel[e.kind] || e.kind}</span>
+      <span class="ln">${esc(e.name)}${e.size_bytes ? ` · ${fmtGB(e.size_bytes)}` : ""} <span class="gb">(${reasonLabel[e.reason] || e.reason})</span></span>
+    </div>`).join("")}
+  </div>`}
+  ${log.janitorr.length ? `
+  <h2 style="margin-top:18px">Janitorr's own log (movies &amp; TV)</h2>
+  <div class="loglist">${log.janitorr.map(l => `<div class="logrow"><span class="ln">${esc(l)}</span></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+// -------------------------------------------------------------- iptv backup
+function iptvProviderOptions(list, selected) {
+  return `<option value="">Select…</option>` + (list || []).map(p =>
+    `<option value="${p.id}" ${String(p.id) === String(selected) ? "selected" : ""}>${esc(p.name)} (#${p.id})${p.live_tv_enabled ? " · Live" : ""}${p.active ? " · active" : ""}</option>`
+  ).join("");
+}
+function rIptvBackup() {
+  const iv = state.iptv;
+  return `<div class="card"><h2>IPTV Backup</h2>
+  <p class="hint">A side tool for your Xtream IPTV provider (Tentacle) — not a plugin, and it never needs your Tentacle login. Visit this after you've updated the provider's connection in Tentacle: it can restore your whitelisted VOD categories and Live TV channel/group selections onto the new connection, and repair stale VOD <code>.strm</code> files left pointing at the old URL. Live TV itself already self-heals once you edit its provider and re-sync in Tentacle — nothing to do here for that specifically, only for VOD.</p>
+  </div>
+  ${rIptvSnapshots(iv)}
+  ${rIptvRestore(iv)}
+  ${rIptvRepair(iv)}`;
+}
+
+// ---- snapshots ----
+function rIptvSnapshots(iv) {
+  const snaps = iv.snapshots || [];
+  return `<div class="card">
+    <h2>Snapshots</h2>
+    <p class="hint">Taken automatically once a day, so a recent one always exists before you need it — you don't have to remember to click this before changing anything in Tentacle. Captures whitelisted VOD categories and enabled Live TV channels/groups, by name.</p>
+    <div class="controls"><button class="act" onclick="iptvTakeSnapshot(this)">Take a snapshot now</button></div>
+    <span class="msg" id="iptvSnapMsg"></span>
+    ${snaps.length ? `<div class="tblwrap" style="margin-top:10px"><table>
+      <tr><th>Taken</th><th>Providers</th></tr>
+      ${snaps.slice(0, 14).map(s => `<tr>
+        <td>${esc((s.taken_at || "").slice(0,16).replace("T"," "))}</td>
+        <td>${(s.providers || []).map(p => `${esc(p.name)} — ${p.whitelisted_categories} categories, ${p.enabled_channels} channels, ${p.enabled_groups} groups`).join("<br>") || "—"}</td>
+      </tr>`).join("")}
+    </table></div>` : '<p class="hint">No snapshots yet — one will be taken shortly after this app starts, or click the button above.</p>'}
+  </div>`;
+}
+async function iptvTakeSnapshot(btn) {
+  btn.disabled = true;
+  const msg = $("#iptvSnapMsg"); msg.className = "msg"; msg.textContent = "Taking snapshot…";
+  try {
+    await post("/api/iptv-backup/snapshot", {});
+    state.iptv.snapshots = await api("/api/iptv-backup/snapshots");
+    msg.className = "msg ok"; msg.textContent = "✓ Snapshot taken";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+
+// ---- restore ----
+function rIptvRestore(iv) {
+  const sel = iv.sel;
+  const snap = (iv.snapshots || []).find(s => s.file === sel.snapshot);
+  const sourceOpts = snap ? snap.providers : [];
+  return `<div class="card">
+    <h2>Restore selections</h2>
+    <p class="hint">Matches a snapshot's selections against a provider's <b>current</b> categories/channels by name — never by id, since those can renumber across a provider connection. The target provider must already have "Fetch Categories" and/or "Sync Channels" run on it in Tentacle first, or there's nothing to match against.</p>
+    <div class="controls" style="flex-wrap:wrap;gap:10px">
+      <label>Snapshot
+        <select id="iptvSnap" onchange="iptvSelChange('snapshot', this.value)">
+          <option value="">Select…</option>
+          ${(iv.snapshots || []).map(s => `<option value="${esc(s.file)}" ${s.file === sel.snapshot ? "selected" : ""}>${esc((s.taken_at||"").slice(0,16).replace("T"," "))}</option>`).join("")}
+        </select></label>
+      <label>Restore from (in that snapshot)
+        <select id="iptvSource" onchange="iptvSelChange('source', this.value)">
+          <option value="">Select…</option>
+          ${sourceOpts.map(p => `<option value="${p.id}" ${String(p.id) === String(sel.source) ? "selected" : ""}>${esc(p.name)} (#${p.id})</option>`).join("")}
+        </select></label>
+      <label>Onto (current provider)
+        <select id="iptvTarget" onchange="iptvSelChange('target', this.value)">
+          ${iptvProviderOptions(iv.providers, sel.target)}
+        </select></label>
+      <button class="act" onclick="iptvPreviewRestore(this)" ${sel.snapshot && sel.source && sel.target ? "" : "disabled"}>Preview</button>
+    </div>
+    <span class="msg" id="iptvRestoreMsg"></span>
+    ${iv.preview ? rIptvRestorePreview(iv.preview) : ""}
+  </div>`;
+}
+function iptvSelChange(field, value) {
+  state.iptv.sel[field] = value;
+  if (field === "snapshot") state.iptv.sel.source = "";
+  state.iptv.preview = null;
+  render();
+}
+async function iptvPreviewRestore(btn) {
+  btn.disabled = true;
+  const msg = $("#iptvRestoreMsg"); msg.className = "msg"; msg.textContent = "Comparing…";
+  try {
+    const { snapshot, source, target } = state.iptv.sel;
+    const p = await api(`/api/iptv-backup/restore-preview?snapshot=${encodeURIComponent(snapshot)}&source_provider_id=${source}&target_provider_id=${target}`);
+    state.iptv.preview = p;
+    msg.className = "msg"; msg.textContent = "";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function rIptvRestorePreview(p) {
+  if (!p.ready) return `<p class="hint" style="margin-top:10px">⚠ ${esc(p.message)}</p>`;
+  const c = p.categories, ch = p.channels, g = p.groups;
+  return `<div style="margin-top:12px">
+    <h2 style="font-size:13.5px">Preview — from "${esc(p.source_provider)}" (snapshot ${esc((p.snapshot_taken_at||"").slice(0,10))})</h2>
+    <div class="tiles">
+      <div class="tile"><div class="k">Categories to whitelist</div><div class="v">${c.to_whitelist.length}</div><div class="d">${c.already.length} already set · ${c.missing.length} not found on target</div></div>
+      <div class="tile"><div class="k">Channels to enable</div><div class="v">${ch.to_enable.length}</div><div class="d">${ch.already.length} already set · ${ch.fuzzy.length} name-only match · ${ch.missing.length} not found</div></div>
+      <div class="tile"><div class="k">Groups to enable</div><div class="v">${g.to_enable.length}</div><div class="d">${g.already.length} already set · ${g.missing.length} not found</div></div>
+    </div>
+    ${c.missing.length || ch.missing.length ? `<p class="hint" style="margin-top:8px">Not found on the target provider — check "Fetch Categories"/"Sync Channels" has run, or these may genuinely no longer exist: ${
+      [...c.missing.slice(0,8).map(x=>x.name), ...ch.missing.slice(0,8).map(x=>x.name)].map(esc).join(", ")}${(c.missing.length + ch.missing.length) > 16 ? "…" : ""}</p>` : ""}
+    ${ch.fuzzy.length ? `<label style="margin-top:8px;display:block"><input type="checkbox" class="checkbox" id="iptvIncludeFuzzy"> Also enable the ${ch.fuzzy.length} name-only channel match(es) — their group was reorganized, so double-check these look right</label>` : ""}
+    <div class="controls" style="margin-top:10px">
+      <button class="act" onclick="iptvApplyRestore(this)" ${(c.to_whitelist.length || ch.to_enable.length || g.to_enable.length || ch.fuzzy.length) ? "" : "disabled"}>Apply restore</button>
+    </div>
+    <span class="msg" id="iptvApplyMsg"></span>
+  </div>`;
+}
+async function iptvApplyRestore(btn) {
+  if (!confirm("Apply this restore? This whitelists/enables the matched categories, channels, and groups on the target provider in Tentacle.")) return;
+  btn.disabled = true;
+  const msg = $("#iptvApplyMsg"); msg.className = "msg"; msg.textContent = "Applying…";
+  try {
+    const { snapshot, source, target } = state.iptv.sel;
+    const includeFuzzy = $("#iptvIncludeFuzzy") ? $("#iptvIncludeFuzzy").checked : false;
+    const r = await post("/api/iptv-backup/restore", {
+      snapshot, source_provider_id: Number(source), target_provider_id: Number(target),
+      include_fuzzy_channels: includeFuzzy,
+    });
+    state.iptv.preview = null;
+    render();
+    // render() rebuilt #iptvRestoreMsg fresh (the preview block it lived in
+    // is gone now), so the success message has to be shown on the new node.
+    const freshMsg = $("#iptvRestoreMsg");
+    if (freshMsg) { freshMsg.className = "msg ok"; freshMsg.textContent =
+      `✓ Whitelisted ${r.categories_whitelisted} categories, enabled ${r.channels_enabled} channels, ${r.groups_enabled} groups`; }
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; btn.disabled = false; }
+}
+
+// ---- strm repair ----
+function rIptvRepair(iv) {
+  const sel = iv.sel, scan = iv.scan, rs = iv.repairStatus;
+  const running = rs && rs.state === "running";
+  return `<div class="card">
+    <h2>Repair stale VOD .strm files</h2>
+    <p class="hint">For movies and shows whose provider connection changed — same account (username/password), different URL. Rewrites the URL <i>inside</i> existing files in place; never deletes and lets Tentacle recreate them (that would drop them from your library briefly and re-add them with a fresh "date added"). Scoped to whichever provider you pick below as the source.</p>
+    <div class="controls" style="flex-wrap:wrap;gap:10px">
+      <label>Repair content from
+        <select onchange="iptvSelChange('source', this.value)">${iptvProviderOptions(iv.providers, sel.source)}</select></label>
+      <label>Using this connection
+        <select onchange="iptvSelChange('target', this.value)">${iptvProviderOptions(iv.providers, sel.target)}</select></label>
+      <button class="act" onclick="iptvScanStrm(this)" ${sel.source && sel.target ? "" : "disabled"} ${running ? "disabled" : ""}>Scan</button>
+    </div>
+    <span class="msg" id="iptvScanMsg"></span>
+    ${scan ? rIptvScanResult(scan) : ""}
+    ${running ? rIptvRepairProgress(rs) : (rs && rs.state === "completed" ? rIptvRepairDone(rs)
+      : (rs && (rs.state === "interrupted" || rs.state === "failed")
+        ? `<p class="hint" style="margin-top:10px">⚠ The last repair ${rs.state === "failed"
+            ? "failed" + (rs.error ? ": " + esc(rs.error) : "")
+            : "was interrupted by an app restart"} after ${rs.done || 0} of ${rs.total || 0} files. Safe to just run it again — already-fixed files are skipped.</p>`
+        : ""))}
+  </div>`;
+}
+async function iptvScanStrm(btn) {
+  btn.disabled = true;
+  const msg = $("#iptvScanMsg"); msg.className = "msg"; msg.textContent = "Scanning (database-indexed, should be quick even for a large library)…";
+  try {
+    const { source, target } = state.iptv.sel;
+    state.iptv.scan = await api(`/api/iptv-backup/strm-scan?source_provider_id=${source}&target_provider_id=${target}`);
+    state.iptv.verify = null;
+    msg.className = "msg"; msg.textContent = "";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function rIptvScanResult(scan) {
+  const em = scan.estimated.movies, ee = scan.estimated.episodes;
+  const ok = em.ok + ee.ok;
+  const staleSame = em.stale_same_account + ee.stale_same_account;
+  const staleDiff = em.stale_diff_creds + ee.stale_diff_creds;
+  const v = state.iptv.verify;
+  const label = scan.is_estimate
+    ? `Estimated from a sample of ${scan.sampled_movies + scan.sampled_episodes} of ${scan.total_movies + scan.total_episodes} files — the actual repair pass checks every file, this is just to size up the job first.`
+    : `Checked all ${scan.total_movies + scan.total_episodes} files.`;
+  return `<div style="margin-top:12px">
+    <p class="hint">${esc(label)}</p>
+    <div class="tiles">
+      <div class="tile"><div class="k">Already correct</div><div class="v">~${ok}</div></div>
+      <div class="tile"><div class="k">Stale — same account</div><div class="v">~${staleSame}</div><div class="d">safe to bulk-rewrite</div></div>
+      <div class="tile"><div class="k">Stale — different credentials</div><div class="v">~${staleDiff}</div><div class="d">needs explicit opt-in below</div></div>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <button class="act" onclick="iptvVerifySample(this)">Verify a sample against the provider</button>
+    </div>
+    <span class="msg" id="iptvVerifyMsg"></span>
+    ${v ? `<p class="hint" style="margin-top:6px">${v.checked === 0 ? "No stale same-account files found in this sample to verify." : `${v.reachable}/${v.checked} sample files reachable under the corrected URL — ${v.reachable === v.checked ? "looks safe to proceed." : v.reachable === 0 ? "none reachable — this looks like a different backend, not a simple URL change. Re-check the target provider, or use Tentacle's own Migrate tool + manual category reselection instead." : "some failed — review before repairing everything."}`}</p>` : ""}
+    <div class="controls" style="margin-top:10px;gap:8px">
+      <label><input type="checkbox" class="checkbox" id="iptvIncludeDiffCreds"> Also rewrite files with different embedded credentials (uses the target's current username/password) — only if you're confident this is still the same content catalog</label>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button class="act" onclick="iptvStartRepair(this)">Repair now — checks and fixes every file, not just the sample</button>
+    </div>
+    <span class="msg" id="iptvRepairMsg"></span>
+  </div>`;
+}
+async function iptvVerifySample(btn) {
+  btn.disabled = true;
+  const msg = $("#iptvVerifyMsg"); msg.className = "msg"; msg.textContent = "Probing sample (paced gently, won't hammer the provider)…";
+  try {
+    const { source, target } = state.iptv.sel;
+    state.iptv.verify = await api(`/api/iptv-backup/strm-verify-sample?source_provider_id=${source}&target_provider_id=${target}`);
+    msg.className = "msg"; msg.textContent = "";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+async function iptvStartRepair(btn) {
+  if (!confirm("Rewrite stale .strm files now? This changes files in place on disk (never deletes any).")) return;
+  btn.disabled = true;
+  const msg = $("#iptvRepairMsg"); msg.className = "msg"; msg.textContent = "Starting…";
+  try {
+    const { source, target } = state.iptv.sel;
+    const includeDiff = $("#iptvIncludeDiffCreds") ? $("#iptvIncludeDiffCreds").checked : false;
+    await post("/api/iptv-backup/strm-repair", {
+      source_provider_id: Number(source), target_provider_id: Number(target), include_diff_creds: includeDiff,
+    });
+    state.iptv.repairStatus = await api("/api/iptv-backup/strm-repair/status");
+    msg.className = "msg"; msg.textContent = "";
+    iptvPollRepair();
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; btn.disabled = false; }
+}
+function rIptvRepairProgress(rs) {
+  const pct = rs.total ? Math.round((rs.done / rs.total) * 100) : 0;
+  return `<div style="margin-top:12px">
+    <div class="loading-bar" style="max-width:400px"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <p class="hint" style="margin-top:6px">${rs.done} / ${rs.total} files checked — ${rs.rewritten} rewritten, ${rs.skipped} already correct/skipped, ${rs.errors} errors</p>
+  </div>`;
+}
+function rIptvRepairDone(rs) {
+  return `<p class="hint" style="margin-top:10px">✓ Repair finished ${esc((rs.completed_at||"").slice(0,16).replace("T"," "))} — ${rs.rewritten} file(s) rewritten, ${rs.skipped} already correct/skipped, ${rs.errors} errors out of ${rs.total} scanned.</p>`;
+}
+function iptvPollRepair() {
+  if (state.iptv.repairPoll) return;
+  state.iptv.repairPoll = setInterval(async () => {
+    try {
+      const rs = await api("/api/iptv-backup/strm-repair/status");
+      state.iptv.repairStatus = rs;
+      if (rs.state !== "running") {
+        clearInterval(state.iptv.repairPoll);
+        state.iptv.repairPoll = null;
+      }
+      if (state.tab === "IPTV Backup") render();
+    } catch { /* transient poll failure -- try again next tick */ }
+  }, 3000);
+}
+
+function toggleTierMode() {
+  state.tierMode = state.tierMode === "linked" ? "split" : "linked";
+  render();
+}
+function applyPreset(name) {
+  const preset = state.janitorr.presets[name];
+  state.janitorr = { ...state.janitorr, movie_expiration: { ...preset }, season_expiration: { ...preset } };
+  render();
+}
+function tiersEdited() {
+  const linked = state.tierMode === "linked";
+  const match = linked ? presetMatches(collectTiers("movie"), state.janitorr.presets) : null;
+  const seg = document.querySelector(".segmented");
+  if (seg) {
+    [...seg.children].forEach(btn => {
+      const name = (btn.textContent || "").trim().toLowerCase();
+      btn.classList.toggle("on", name === "custom" ? !match : name === match);
+    });
+  }
+  updateTierPreview();
+}
+function collectTiers(kind) {
+  const out = {};
+  document.querySelectorAll(`.tierrow[data-kind="${kind}"]`).forEach(r => {
+    out[Number(r.querySelector(".tpct").value)] = Number(r.querySelector(".tdays").value);
+  });
+  return out;
+}
+function updateTierPreview() {
+  // A "dry run" for tier edits, in the same spirit as Janitorr's own dry-run
+  // mode -- shows what these EXACT unsaved numbers would make eligible for
+  // deletion at today's actual free space, before "Save & restart Janitorr"
+  // commits them live. Pure client-side reuse of the same eligibility logic
+  // as the Overview download-simulator; no backend call, so it's always
+  // instant and can never itself touch anything.
+  const el = $("#tierPreview");
+  if (!el || !state.movies || !state.shows) return;
+  const movieTiers = collectTiers("movie");
+  if (!Object.keys(movieTiers).length) { el.innerHTML = ""; return; }
+  const seasonTiers = state.tierMode === "linked" ? movieTiers : collectTiers("season");
+  const freePct = state.overview.disk.free_pct;
+  const movieTier = activeTier(freePct, movieTiers);
+  const seasonTier = activeTier(freePct, seasonTiers);
+  if (movieTier == null && seasonTier == null) {
+    el.innerHTML = `<p class="hint" style="margin-top:14px">At today's free space (${freePct.toFixed(1)}%), these tiers wouldn't trigger any cleanup right now.</p>`;
+    return;
+  }
+  const deletions = eligibleItems().filter(it => {
+    const tier = it.kind === "season" ? seasonTier : movieTier;
+    const tiers = it.kind === "season" ? seasonTiers : movieTiers;
+    return tier != null && it.age > tiers[tier];
+  });
+  if (!deletions.length) {
+    el.innerHTML = `<p class="hint" style="margin-top:14px">These tiers are active at today's free space (${freePct.toFixed(1)}%), but nothing is currently old enough to qualify.</p>`;
+    return;
+  }
+  const totalGb = deletions.reduce((a, i) => a + i.size, 0) / 1e9;
+  el.innerHTML = `<p class="hint" style="margin-top:14px"><b>If saved right now:</b> at today's free space (${freePct.toFixed(1)}%), this would immediately make ${deletions.length} item${deletions.length === 1 ? "" : "s"} (${totalGb.toFixed(1)} GB) eligible for Janitorr's next pass.</p>
+  <div class="tblwrap"><table><tr><th>Item</th><th>Type</th><th class="num">Size</th><th class="num">Age (days)</th></tr>
+    ${deletions.slice(0, 10).map(i => `<tr><td>${esc(i.label)}</td><td>${i.kind}</td><td class="num">${fmtGB(i.size)}</td><td class="num">${Math.round(i.age)}</td></tr>`).join("")}
+  </table></div>${deletions.length > 10 ? `<p class="hint">…and ${deletions.length - 10} more.</p>` : ""}`;
+}
+async function saveTiers(btn) {
+  const msg = $("#tiermsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "Saving + restarting Janitorr…";
+  const linked = state.tierMode === "linked";
+  const movie = collectTiers("movie");
+  const body = linked ? { linked: true, movie_expiration: movie }
+                       : { linked: false, movie_expiration: movie, season_expiration: collectTiers("season") };
+  try {
+    const res = await post("/api/janitorr", body);
+    msg.className = "msg ok";
+    msg.textContent = res.janitorr_restarted ? "✓ Saved, Janitorr restarted" : "✓ Saved — but Janitorr restart failed, restart it manually";
+    state.janitorr = await api("/api/janitorr");
+    state.overview = await api("/api/overview");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+
+// ------------------------------------------------------------- item tables
+function profileSelect(app, item) {
+  const opts = state.profiles[app].map(p =>
+    `<option value="${p.id}" ${p.id === item.profile_id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  return `<select onchange="setProfile('${app}', ${item.id}, this)">${opts}</select>`;
+}
+function protectBtn(app, item) {
+  return `<button class="iconbtn ${item.keep_tag ? "on" : ""}" title="Toggle keep-forever shield"
+    onclick="toggleProtect('${app}', ${item.id}, ${!item.keep_tag}, this)">🛡</button>${item.favorite ? " ⭐" : ""}`;
+}
+async function toggleProtect(app, id, protect, btn) {
+  btn.disabled = true;
+  try {
+    await post("/api/item/protect", { app, id, protect });
+    if (app === "radarr") state.movies = await api("/api/movies"); else state.shows = await api("/api/shows");
+    render();
+  } catch (e) { alert("Failed: " + e.message); btn.disabled = false; }
+}
+async function setProfile(app, id, sel) {
+  sel.disabled = true;
+  try { await post("/api/item/profile", { app, id, profile_id: Number(sel.value) }); }
+  catch (e) { alert("Failed: " + e.message); }
+  sel.disabled = false;
+}
+// render() rebuilds all of #main, which destroys the very input being typed
+// into -- without restoring focus afterwards only the FIRST keystroke ever
+// landed (confirmed live 2026-08-06: typing "little" into Movies search left
+// just "l"; the replacement input wasn't focused, so the rest went nowhere).
+function renderKeepFocus(el) {
+  const id = el.id, pos = el.selectionStart;
+  render();
+  const fresh = document.getElementById(id);
+  if (fresh) {
+    fresh.focus();
+    try { fresh.setSelectionRange(pos, pos); } catch { /* not all input types support it */ }
+  }
+}
+function searchBox(tab) {
+  const id = "searchbox-" + tab.replace(/\W/g, "");
+  return `<input type="search" id="${id}" placeholder="Search…" value="${esc(state.search[tab] || "")}"
+    oninput="state.search['${tab}']=this.value; renderKeepFocus(this)" style="min-width:220px">`;
+}
+
+function protFilterBar(tab) {
+  const cur = state.protFilter[tab];
+  const opts = [["all", "All"], ["unprotected", "Unprotected"], ["protected", "Protected"]];
+  return `<div class="segmented">${opts.map(([v, l]) =>
+    `<button class="${cur === v ? "on" : ""}" onclick="state.protFilter['${tab}']='${v}'; render()">${l}</button>`).join("")}</div>`;
+}
+function passesProtFilter(tab, isProtected) {
+  const f = state.protFilter[tab];
+  return f === "all" || (f === "protected") === isProtected;
+}
+
+function rMovies() {
+  const ov = state.overview, q = (state.search["Movies"] || "").toLowerCase();
+  let rows = state.movies.items
+    .map(m => ({ m, info: expiryInfo(m.age_days, m.keep_tag || m.favorite, ov, "movie") }))
+    .filter(({ m }) => !q || m.title.toLowerCase().includes(q))
+    .filter(({ m }) => passesProtFilter("Movies", m.keep_tag || m.favorite));
+  rows = applySort("Movies", rows, {
+    title: r => r.m.title.toLowerCase(), size: r => r.m.size_bytes, added: r => r.m.added,
+    watched: r => r.m.last_watched, age: r => r.m.age_days, expires: r => r.info.sort,
+  }, [...rows].sort((a, b) => a.info.sort - b.info.sort));
+  return `
+  <div class="card"><h2>Downloaded movies (${rows.length})</h2>
+  <p class="hint">Sorted soonest-to-expire first — click a column to resort, click a row to open in Jellyfin. 🛡 never deleted, ⭐ Jellyfin favorite. Unprotected items are only deleted if free space drops below a cleanup tier (Cleanup Rules).</p>
+  <div class="controls">${searchBox("Movies")}${protFilterBar("Movies")}</div>
+  <div class="tblwrap"><table>
+    <tr><th></th>${thSort("Movies", "title", "Title")}${thSort("Movies", "size", "Size", "num")}${thSort("Movies", "added", "Added")}${thSort("Movies", "watched", "Last watched")}${thSort("Movies", "age", "Age (d)", "num")}${thSort("Movies", "expires", "Expires")}<th>Quality</th><th>Keep</th></tr>
+    ${rows.map(({ m, info }) => `<tr class="itemrow" onclick="rowClick(event, '${m.jellyfin_url || ""}')">
+      <td>${poster(m.poster_url, m.title)}</td>
+      <td>${esc(m.title)} <span class="gb">(${m.year ?? "—"})</span></td>
+      <td class="num">${fmtGB(m.size_bytes)}</td>
+      <td>${fmtDate(m.added)}</td><td>${fmtDate(m.last_watched)}</td>
+      <td class="num">${m.age_days != null ? Math.round(m.age_days) : "—"}</td>
+      <td>${chip(info)}</td>
+      <td>${profileSelect("radarr", m)}</td>
+      <td>${protectBtn("radarr", m)}</td></tr>`).join("")}
+  </table></div></div>`;
+}
+
+function rShows() {
+  const ov = state.overview, q = (state.search["TV Shows"] || "").toLowerCase();
+  let shows = state.shows.items
+    .filter(s => !q || s.title.toLowerCase().includes(q))
+    .filter(s => passesProtFilter("TV Shows", s.keep_tag || s.favorite))
+    .map(s => {
+      const prot = s.keep_tag || s.favorite;
+      const infos = s.seasons.map(sn => expiryInfo(sn.age_days, prot, ov, "season"));
+      return { s, infos, best: Math.min(...infos.map(i => i.sort)) };
+    });
+  shows = applySort("TV Shows", shows, {
+    title: r => r.s.title.toLowerCase(), size: r => r.s.size_bytes, watched: r => r.s.last_watched,
+    expires: r => r.best,
+  }, [...shows].sort((a, b) => a.best - b.best));
+  return `
+  <div class="card"><h2>Downloaded TV (${shows.length} shows)</h2>
+  <p class="hint">Janitorr deletes a whole season at a time (oldest first), never single episodes. Live-TV <code>.strm</code> files aren't counted — no disk cost. Click a show to open in Jellyfin. Unprotected shows are only deleted if free space drops below a cleanup tier.</p>
+  <div class="controls">${searchBox("TV Shows")}${protFilterBar("TV Shows")}</div>
+  <div class="tblwrap"><table>
+    <tr><th></th>${thSort("TV Shows", "title", "Show / season")}${thSort("TV Shows", "size", "Size", "num")}<th>Added</th>${thSort("TV Shows", "watched", "Last watched")}<th class="num">Age (d)</th>${thSort("TV Shows", "expires", "Expires")}<th>Quality</th><th>Keep</th></tr>
+    ${shows.map(({ s, infos }) => `
+      <tr class="itemrow" onclick="rowClick(event, '${s.jellyfin_url || ""}')">
+        <td>${poster(s.poster_url, s.title)}</td>
+        <td><b>${esc(s.title)}</b> <span class="gb">(${s.year ?? "—"})</span></td>
+        <td class="num">${fmtGB(s.size_bytes)}</td><td></td>
+        <td>${fmtDate(s.last_watched)}</td><td class="num"></td><td></td>
+        <td>${profileSelect("sonarr", s)}</td><td>${protectBtn("sonarr", s)}</td></tr>
+      ${s.seasons.map((sn, i) => `<tr class="seasonrow">
+        <td></td>
+        <td>Season ${sn.season} <span class="gb">· ${sn.files} file${sn.files === 1 ? "" : "s"}</span></td>
+        <td class="num">${fmtGB(sn.size_bytes)}</td>
+        <td>${fmtDate(sn.added)}</td><td></td>
+        <td class="num">${sn.age_days != null ? Math.round(sn.age_days) : "—"}</td>
+        <td>${chip(infos[i])}</td><td></td><td></td></tr>`).join("")}`).join("")}
+  </table></div></div>`;
+}
+
+// ---------------------------------------------------------------- duplicates
+function rDuplicatesPage() {
+  const d = state.duplicates;
+  const movieCount = d ? (d.movies || []).length : 0;
+  const tvCount = d ? (d.tv || []).length : 0;
+  const total = movieCount + tvCount;
+  return `<div class="card"><h2>Duplicates</h2>
+  <p class="hint">Same title existing as both a download and a live-TV stream. Pick which copy to keep — the automatic sweep below handles the rest on its own schedule.</p>
+  ${d ? `<div class="tiles">
+    <div class="tile"><div class="k">Movies</div><div class="v">${movieCount}</div></div>
+    <div class="tile"><div class="k">TV episodes</div><div class="v">${tvCount}</div></div>
+    <div class="tile"><div class="k">Total</div><div class="v">${total}</div><div class="d">need a decision</div></div>
+  </div>` : ""}
+  ${d && total === 0 ? `<div class="dupcard empty">✓ All clear — nothing currently exists as both a download and a stream. (Checked automatically every 30 minutes.)</div>` : ""}
+  </div>
+  ${d && movieCount > 0 ? dupCard("Movies") : ""}
+  ${d && tvCount > 0 ? dupCard("TV Shows") : ""}
+  ${rTentacleStatusCard()}
+  ${rDedupeStrmCard()}`;
+}
+// Collapsed by default -- expanded automatically only when something's
+// actually out of sync (needs attention), otherwise it's a single line
+// ("in sync") rather than a whole card of mostly-zero stats every time,
+// per Rob's "remove redundancy, more compact" request (2026-08-11).
+function rTentacleStatusCard() {
+  const t = state.overview.strm_priority && state.overview.strm_priority.tentacle;
+  if (!t) return "";
+  if (!t.available) {
+    return `<div class="card"><h2>Tentacle cross-check</h2>
+      <p class="hint">Couldn't read Tentacle's own duplicate list: ${esc(t.error || "unknown error")}</p>
+    </div>`;
+  }
+  const staleCount = (t.stale || []).length;
+  const open = state.tentacleOpen || staleCount > 0;
+  const fmtDate = ts => ts ? String(ts).slice(0,10) : "";
+  const staleRows = (t.stale || []).map(e =>
+    `<tr><td>🎬 ${esc(e.title)}</td><td>${esc(fmtDate(e.detected_at))}</td></tr>`).join("");
+  return `<div class="card">
+    <button class="disclosure ${open ? "open" : ""}" onclick="state.tentacleOpen=!state.tentacleOpen; render()">
+      <span class="chev">▸</span> Tentacle cross-check
+      <span class="chip" style="margin-left:6px"><span class="dot" style="background:${staleCount ? "var(--warn)" : "var(--good)"}"></span>${staleCount ? `${staleCount} out of sync` : "in sync"}</span>
+    </button>
+    <div class="advgroup ${open ? "open" : ""}">
+      <p class="hint" style="margin-top:10px">Tentacle (the VOD catalog app) keeps its own duplicate list, matched by TMDB ID — its extra finds are already folded into Movies above. If this app resolves one before Tentacle notices, it reports back so Tentacle's own count stays accurate too.</p>
+      <div class="tiles">
+        <div class="tile"><div class="k">Resolved (agree)</div><div class="v">${t.resolved}</div></div>
+        <div class="tile"><div class="k">Tentacle pending</div><div class="v">${(t.pending || []).length}</div></div>
+        <div class="tile"><div class="k">Out of sync</div><div class="v">${staleCount}</div></div>
+      </div>
+      ${staleCount ? `<p class="hint" style="margin-top:10px">Resolved here, but couldn't tell Tentacle yet (unreachable, or its secret isn't configured) — retries automatically on next page load.</p>
+      <div class="tblwrap"><table><tr><th>Title</th><th>Detected</th></tr>${staleRows}</table></div>` : ""}
+    </div>
+  </div>`;
+}
+function _dedupeBadLabel(kind, key) {
+  if (kind !== "tv" || !key.includes("|")) return key;
+  const [show, s, e] = key.split("|");
+  return `${show} · S${String(s).padStart(2,"0")}E${String(e).padStart(2,"0")}`;
+}
+function rDedupeStrmCard() {
+  const sp = state.overview.strm_priority;
+  if (!sp) return "";
+  const dp = sp.download_preferred_shows || [];
+  const fmtLast = ts => ts ? ts.slice(0,16).replace("T"," ") : "hasn't run yet";
+  const statsLine = stats => {
+    if (!stats) return "";
+    const parts = Object.entries(stats).filter(([, v]) => v).map(([k, v]) => `${k.replace(/_/g," ")}: ${v}`);
+    return parts.length ? parts.join(" · ") : "nothing to do last run";
+  };
+  const badRows = (kind, icon) => Object.entries(sp[kind].known_bad_entries || {}).map(([k, v]) =>
+    `<tr><td>${icon} ${esc(_dedupeBadLabel(kind, k))}</td><td>${esc(v.reason || "")}</td>
+     <td><button class="act" onclick="clearKnownBad('${kind}', ${jsStr(k)}, this)">Clear</button></td></tr>`).join("");
+  const hasBad = sp.tv.known_bad > 0 || sp.movies.known_bad > 0;
+  const acct = sp.xtream_account;
+  const open = state.dedupeSettingsOpen;
+  // Collapsed by default -- this is config/schedule detail, not something
+  // to look at every visit. Per Rob's "more compact, less to look at"
+  // request (2026-08-11), matches the same collapse-unless-actionable
+  // treatment given to the Tentacle cross-check card above.
+  return `<div class="card">
+    <button class="disclosure ${open ? "open" : ""}" onclick="state.dedupeSettingsOpen=!state.dedupeSettingsOpen; render()">
+      <span class="chev">▸</span> Automatic cleanup settings
+      ${hasBad ? `<span class="chip" style="margin-left:6px"><span class="dot" style="background:var(--warn)"></span>${sp.tv.known_bad + sp.movies.known_bad} known-bad</span>` : ""}
+    </button>
+    <div class="advgroup ${open ? "open" : ""}">
+    <p class="hint" style="margin-top:10px">Runs in the background: keeps the stream, deletes the download — unless the show is download-preferred, or the stream is known-bad, in which case the download is kept instead.</p>
+    ${acct ? `<p class="hint">IPTV account: <b>${esc(acct.status || "unknown")}</b>${acct.expires ? ` · expires ${acct.expires.slice(0,10)}` : ""}</p>` : ""}
+    <div class="tiles" style="margin-bottom:10px">
+      <div class="tile"><div class="k">TV sweep — last run</div><div class="v" style="font-size:15px">${fmtLast(sp.tv.last_run)}</div><div class="d">${statsLine(sp.tv.last_stats)}</div></div>
+      <div class="tile"><div class="k">Movies sweep — last run</div><div class="v" style="font-size:15px">${fmtLast(sp.movies.last_run)}</div><div class="d">${statsLine(sp.movies.last_stats)}</div></div>
+    </div>
+    <div class="controls" style="align-items:center;gap:10px;flex-wrap:wrap">
+      <label>TV: check every <input type="number" id="dedupeIntervalTv" min="5" max="1440" value="${sp.tv.interval_minutes}" style="width:64px"></label> min
+      <button class="act" onclick="saveDedupeInterval('tv', this)">Save</button>
+      <button class="act" onclick="runDedupeSweep('tv', this)">Run TV sweep now</button>
+    </div>
+    <div class="controls" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <label>Movies: check every <input type="number" id="dedupeIntervalMovies" min="5" max="1440" value="${sp.movies.interval_minutes}" style="width:64px"></label> min
+      <button class="act" onclick="saveDedupeInterval('movies', this)">Save</button>
+      <button class="act" onclick="runDedupeSweep('movies', this)">Run movies sweep now</button>
+    </div>
+    <span class="msg" id="dedupeMsg"></span>
+
+    <h2 style="margin-top:18px;font-size:13.5px">Download-preferred shows</h2>
+    <p class="hint" style="margin-top:2px">Exceptions where the download wins instead of the stream.</p>
+    ${dp.length ? `<div class="tblwrap"><table><tr><th>Show</th><th></th></tr>
+      ${dp.map(s => `<tr><td>${esc(s)}</td><td><button class="act" onclick="removeDownloadPreferred(${jsStr(s)}, this)">Remove</button></td></tr>`).join("")}
+    </table></div>` : '<p class="hint">None currently.</p>'}
+    <div class="controls" style="margin-top:8px;gap:8px">
+      <input type="text" id="newDownloadPreferred" placeholder="Exact folder name, e.g. Silo (2023)" style="min-width:260px">
+      <button class="act" onclick="addDownloadPreferred(this)">Add</button>
+    </div>
+
+    <h2 style="margin-top:18px;font-size:13.5px">Known-bad streams — downloads kept on purpose</h2>
+    <p class="hint" style="margin-top:2px">Only lands here after actually failing a check. Auto-re-checks every ${sp.recheck_days || 7} days and clears itself once the content checks out again.</p>
+    <div class="controls" style="gap:8px;margin-bottom:8px">
+      <button class="act" onclick="recheckKnownBad('tv', this)">Re-check TV now</button>
+      <button class="act" onclick="recheckKnownBad('movies', this)">Re-check movies now</button>
+    </div>
+    <span class="msg" id="recheckMsg"></span>
+    ${hasBad ? `<div class="tblwrap"><table><tr><th>Item</th><th>Reason</th><th></th></tr>
+      ${badRows("tv", "📺")}${badRows("movies", "🎬")}
+    </table></div>` : '<p class="hint">Empty — nothing currently flagged.</p>'}
+    </div>
+  </div>`;
+}
+async function saveDedupeInterval(kind, btn) {
+  const input = $(`#dedupeInterval${kind === "tv" ? "Tv" : "Movies"}`);
+  const minutes = Number(input.value);
+  const msg = $("#dedupeMsg"); btn.disabled = true; msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    await post("/api/dedupe-strm/interval", { kind, minutes });
+    state.overview.strm_priority[kind].interval_minutes = minutes;
+    msg.className = "msg ok"; msg.textContent = "✓ Saved";
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+async function runDedupeSweep(kind, btn) {
+  btn.disabled = true;
+  const msg = $("#dedupeMsg"); msg.className = "msg"; msg.textContent = `Running ${kind} sweep…`;
+  try {
+    const res = await post("/api/dedupe-strm/run", { kind });
+    msg.className = "msg ok";
+    msg.textContent = res.skipped ? `Skipped — ${res.reason}` : "✓ Done";
+    state.overview = await api("/api/overview");
+    state.duplicates = await api("/api/duplicates");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+async function removeDownloadPreferred(show, btn) {
+  btn.disabled = true;
+  try {
+    await post("/api/dedupe-strm/download-preferred", { show, preferred: false });
+    state.overview.strm_priority.download_preferred_shows = state.overview.strm_priority.download_preferred_shows.filter(s => s !== show);
+    render();
+  } catch (e) { alert("Failed: " + e.message); btn.disabled = false; }
+}
+async function addDownloadPreferred(btn) {
+  const input = $("#newDownloadPreferred");
+  const show = input.value.trim();
+  if (!show) return;
+  btn.disabled = true;
+  try {
+    await post("/api/dedupe-strm/download-preferred", { show, preferred: true });
+    const list = state.overview.strm_priority.download_preferred_shows;
+    if (!list.includes(show)) list.push(show);
+    list.sort();
+    render();
+  } catch (e) { alert("Failed: " + e.message); }
+  btn.disabled = false;
+}
+async function clearKnownBad(kind, key, btn) {
+  btn.disabled = true;
+  try {
+    await post("/api/dedupe-strm/known-bad/clear", { kind, key });
+    delete state.overview.strm_priority[kind].known_bad_entries[key];
+    state.overview.strm_priority[kind].known_bad = Object.keys(state.overview.strm_priority[kind].known_bad_entries).length;
+    render();
+  } catch (e) { alert("Failed: " + e.message); btn.disabled = false; }
+}
+async function recheckKnownBad(kind, btn) {
+  btn.disabled = true;
+  const msg = $("#recheckMsg"); msg.className = "msg"; msg.textContent = `Re-checking ${kind} against the provider…`;
+  try {
+    const res = await post("/api/dedupe-strm/known-bad/recheck", { kind });
+    msg.className = "msg ok";
+    msg.textContent = res.cleared.length
+      ? `✓ Checked ${res.rechecked} — cleared ${res.cleared.length} (confirmed OK by the provider): ${res.cleared.join(", ")}`
+      : `✓ Checked ${res.rechecked} — nothing to clear`;
+    state.overview = await api("/api/overview");
+    state.duplicates = await api("/api/duplicates");
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function dupLabel(kind, item) {
+  return kind === "tv"
+    ? `${item.show} · S${String(item.season).padStart(2,"0")}E${String(item.episode).padStart(2,"0")}`
+    : item.title;
+}
+// Card-based layout, one row per duplicate pair with a one-click action per
+// item -- modeled on Tentacle's own duplicates page at Rob's request
+// (2026-08-11: "so much easier to follow"). Replaces the old checkbox +
+// per-row dropdown + shared "Resolve N selected" flow; a "Resolve all" bulk
+// button per section (below) covers the same batch use case Tentacle's own
+// "Resolve All" does, without needing per-row selection state at all.
+function dupCard(tab) {
+  const kind = tab === "Movies" ? "movie" : "tv";
+  const apiKind = tab === "Movies" ? "movies" : "tv";
+  if (!state.duplicates) return "";
+  const items = state.duplicates[apiKind] || [];
+  if (items.length === 0) return "";
+  const rows = items.map(it => {
+    const title = dupLabel(kind, it);
+    return `<div class="duprow">
+      ${poster(it.poster_url, title)}
+      <div class="duprow-body">
+        <div class="duprow-head">
+          <span class="duprow-title">${esc(title)}</span>
+          <span class="chip">${fmtGB(it.size_bytes)}</span>
+          ${it.note ? `<span class="chip"><span class="dot" style="background:var(--warn)"></span>no ${kind === "movie" ? "Radarr" : "Sonarr"} record</span>` : ""}
+          ${it.via_tentacle ? `<span class="chip" title="Title strings differ between Radarr and the VOD catalog, so this app's own folder-name scan missed it — Tentacle's TMDB-ID lookup caught it instead">🔗 via Tentacle</span>` : ""}
+        </div>
+        <div class="dupsources">
+          <div class="dupsource dl"><div class="lbl">⬇ Downloaded</div><div class="pth">${esc(it.download_path)}</div></div>
+          <div class="dupsource strm"><div class="lbl">📡 Stream</div><div class="pth">${esc(it.strm_path)}</div></div>
+        </div>
+        <div class="duprow-actions">
+          <button class="act xs" onclick="dupResolveOne('${apiKind}', ${jsStr(it.strm_path)}, 'keep_strm', this)">Keep stream (delete download)</button>
+          <button class="act xs" onclick="dupResolveOne('${apiKind}', ${jsStr(it.strm_path)}, 'keep_download', this)">Keep download (remove stream)</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  return `<div class="dupcard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <span style="font-size:12.5px;font-weight:650;color:var(--ink-2)">${items.length} item${items.length===1?"":"s"}</span>
+      <button class="act xs" onclick="dupResolveAll('${apiKind}', this)">Resolve all: keep stream</button>
+    </div>
+    ${rows}
+  </div>`;
+}
+function _dupFindItem(apiKind, strmPath) {
+  return (state.duplicates[apiKind] || []).find(it => it.strm_path === strmPath);
+}
+async function _dupPostResolve(apiKind, chosen, busyEl) {
+  const kind = apiKind === "movies" ? "movie" : "tv";
+  const body = { items: chosen.map(({ it, action }) => ({
+    kind, action, label: dupLabel(kind, it), size_bytes: it.size_bytes,
+    strm_path: it.strm_path, download_path: it.download_path,
+    episodefile_id: it.episodefile_id, moviefile_id: it.moviefile_id,
+  })) };
+  try {
+    const res = await post("/api/duplicates/resolve", body);
+    const failed = res.results.filter(r => !r.ok);
+    // No toast/notification component exists in this app (checked before
+    // assuming one, unlike TV Schedularr) -- matches its existing pattern
+    // of alert() for errors and letting the item's disappearance from the
+    // re-rendered list itself be the success feedback.
+    if (failed.length) alert(`${failed.length} failed:\n${failed.map(f=>f.error).join("\n")}`);
+    state.duplicates = await api("/api/duplicates");
+    if (apiKind === "movies") state.movies = await api("/api/movies"); else state.shows = await api("/api/shows");
+    render();
+  } catch (e) {
+    alert("Failed: " + e.message);
+    if (busyEl) busyEl.disabled = false;
+  }
+}
+async function dupResolveOne(apiKind, strmPath, action, btn) {
+  const it = _dupFindItem(apiKind, strmPath);
+  if (!it) return;
+  const label = dupLabel(apiKind === "movies" ? "movie" : "tv", it);
+  const msg = action === "keep_strm"
+    ? `Keep the stream for "${label}"? The downloaded file (${fmtGB(it.size_bytes)}) will be deleted${it.note ? " directly from disk" : " via " + (apiKind === "movies" ? "Radarr" : "Sonarr")}. This cannot be undone from here.`
+    : `Keep the download for "${label}"? The stream file will be moved aside so it stops duplicating. This cannot be undone from here.`;
+  if (!confirm(msg)) return;
+  btn.disabled = true;
+  await _dupPostResolve(apiKind, [{ it, action }], btn);
+}
+async function dupResolveAll(apiKind, btn) {
+  const items = state.duplicates[apiKind] || [];
+  if (!items.length) return;
+  const freedGb = items.reduce((a, it) => a + it.size_bytes, 0) / 1e9;
+  const msg = `Resolve all ${items.length} ${apiKind === "movies" ? "movie" : "TV"} duplicates by keeping the STREAM for every one?\n\n`
+    + `Every downloaded file gets deleted (frees ~${freedGb.toFixed(1)} GB). This cannot be undone from here. Continue?`;
+  if (!confirm(msg)) return;
+  btn.disabled = true;
+  await _dupPostResolve(apiKind, items.map(it => ({ it, action: "keep_strm" })), btn);
+}
+
+function recordingInfo(r) {
+  if (r.favorite || r.keep_rule)
+    return { cls: "muted", icon: "🛡", label: r.keep_rule ? "keep-forever rule" : "favorite", sort: 1e9 };
+  if (r.days_left == null) return { cls: "muted", icon: "•", label: "no expiry", sort: 1e9 - 1 };
+  if (r.days_left <= 0) return { cls: "critical", icon: "⛔", label: "deletable now", sort: r.days_left };
+  if (r.days_left <= 3) return { cls: "serious", icon: "▲", label: `${Math.ceil(r.days_left)} d`, sort: r.days_left };
+  if (r.days_left <= 10) return { cls: "warn", icon: "◆", label: `${Math.ceil(r.days_left)} d`, sort: r.days_left };
+  return { cls: "good", icon: "●", label: `${Math.ceil(r.days_left)} d`, sort: r.days_left };
+}
+// Separate from the age-based "Expires" chip above -- a recording can be
+// weeks from its own time-based expiry and still be the very next thing
+// deleted if the total-size cap is hit, so this needs its own indicator
+// rather than folding into recordingInfo()'s chip.
+function spaceRankHint(r, capEnabled) {
+  if (!capEnabled || !r.space_rank) return "";
+  if (r.space_rank === 1) return `<div class="hint" style="color:var(--warn);margin-top:2px;white-space:nowrap">⚠ next by space</div>`;
+  if (r.space_rank <= 5) return `<div class="hint" style="margin-top:2px;white-space:nowrap">#${r.space_rank} by space</div>`;
+  return "";
+}
+function rRecordings() {
+  const rec = state.recordings, q = (state.search["Recordings"] || "").toLowerCase();
+  let rows = rec.items
+    .filter(r => !q || (r.name || "").toLowerCase().includes(q))
+    .map(r => ({ r, info: recordingInfo(r) }));
+  rows = applySort("Recordings", rows, {
+    name: x => (x.r.name || "").toLowerCase(), recorded: x => x.r.recorded, size: x => x.r.size_bytes,
+    expires: x => x.info.sort,
+  }, [...rows].sort((a, b) => a.info.sort - b.info.sort));
+
+  const byAge = rec.items.filter(r => r.days_left != null).sort((a, b) => a.days_left - b.days_left).slice(0, 5)
+    .map(r => ({ name: r.name, why: `${Math.max(0, Math.ceil(r.days_left))} d (not watched / low use)` }));
+  // Over cap: next_to_free is the EXACT set still needed to get back under it
+  // (could be more or fewer than 5). Under cap: deletion_order is always
+  // populated top-5 regardless, so there's visibility into what's coming
+  // before it's already too late -- the old next_to_free stayed empty the
+  // entire time the cap wasn't yet exceeded.
+  const bySpace = !rec.space.cap_enabled ? [] :
+    (rec.space.over_cap ? (rec.space.next_to_free || []) : (rec.space.deletion_order || [])).slice(0, 5)
+    .map(r => ({ name: r.name, why: rec.space.over_cap ? "oldest recording, needed to get back under the space limit" : "oldest recording — would be freed first if the space limit is ever hit" }));
+  const nextUp = [...byAge, ...bySpace.filter(b => !byAge.some(a => a.name === b.name))].slice(0, 6);
+
+  return `<div class="card"><h2>Show recording dates in Jellyfin</h2>
+  <p class="hint">Recordings with duplicate titles (sports, live events) look identical when browsing in Jellyfin itself. Turn this on to stamp the recorded date onto each recording tile directly in Jellyfin's web UI.</p>
+  <div class="toggle-row" onclick="toggleJfOverlay()">
+    <div class="switch ${state.jfOverlay.enabled ? "on" : ""}"></div>
+    <span>Show dates on recording tiles in Jellyfin</span>
+  </div>
+  <span class="msg" id="jfOverlayMsg"></span>
+  </div>
+  <div class="card"><h2>Coming up next</h2>
+  <p class="hint">The recordings closest to being removed right now — either because they're old/unwatched, or because they'd be the first freed if the space limit below is ever hit.</p>
+  ${nextUp.length === 0 ? '<p class="hint">Nothing is close to being deleted. 👍</p>' :
+    `<div class="tblwrap"><table><tr><th>Recording</th><th>Why</th></tr>
+      ${nextUp.map(n => `<tr><td>${esc(n.name)}</td><td class="gb">${esc(n.why)}</td></tr>`).join("")}
+    </table></div>`}
+  </div>
+  <div class="card"><h2>DVR recordings (${rows.length})</h2>
+  <p class="hint">Time-based expiry: watched recordings after ${rec.rules.watched_days} days, unwatched after ${rec.rules.unwatched_days} days.
+  ${rec.space.cap_enabled ? ` Space limit: ${rec.space.cap_gb} GB total (below).` : ""}
+  Star a recording in Jellyfin to keep it forever. Click a column heading to sort. Use 🗑 to delete one early — permanent, can't be undone.</p>
+  <div class="controls">${searchBox("Recordings")}</div>
+  <div class="tblwrap"><table>
+    <tr>${thSort("Recordings", "name", "Recording")}${thSort("Recordings", "recorded", "Recorded")}<th>Watched</th>${thSort("Recordings", "size", "Size", "num")}<th>Rule</th>${thSort("Recordings", "expires", "Expires")}<th></th></tr>
+    ${rows.map(({ r, info }) => `<tr class="itemrow" onclick="rowClick(event, '${r.jellyfin_url || ""}')" data-id="${esc(r.id)}">
+      <td>${esc(r.name)}${r.favorite ? " ⭐" : ""}</td>
+      <td>${fmtDate(r.recorded)}</td>
+      <td>${r.watched ? "✓ " + fmtDate(r.last_watched) : "—"}</td>
+      <td class="num">${r.size_bytes ? fmtGB(r.size_bytes) : "—"}</td>
+      <td class="gb">${esc(r.rule || "")}</td>
+      <td>${chip(info)}${spaceRankHint(r, rec.space.cap_enabled)}</td>
+      <td><button class="iconbtn danger" title="Delete this recording" onclick="deleteRecording(${jsStr(r.id)}, ${jsStr(r.name||"")}, this)">🗑</button></td></tr>`).join("")}
+  </table></div></div>
+  ${rRecordingsCap()}`;
+}
+async function toggleJfOverlay() {
+  const next = !state.jfOverlay.enabled;
+  const msg = $("#jfOverlayMsg"); msg.className = "msg"; msg.textContent = "Saving…";
+  try {
+    await post("/api/recordings/overlay", { enabled: next });
+    state.jfOverlay.enabled = next;
+    msg.className = "msg ok"; msg.textContent = "✓ Saved";
+    render();
+  } catch (e) { msg.className = "msg err"; msg.textContent = "✗ " + e.message; }
+}
+async function deleteRecording(id, name, btn) {
+  if (!confirm(`Delete the recording "${name}"?\n\nThis permanently removes the video file from disk right now. It will not be recorded again automatically unless a matching rule catches it in the future. This cannot be undone.`)) return;
+  btn.disabled = true;
+  try {
+    await post("/api/recordings/delete", { id });
+    state.recordings.items = state.recordings.items.filter(r => r.id !== id);
+    render();
+  } catch (e) { alert("Failed: " + e.message); btn.disabled = false; }
+}
+
+// ---------------------------------------------------------------------- go
+(async () => {
+  const fromQuery = new URLSearchParams(location.search).get("tab");
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  if (TABS.includes(fromQuery)) state.tab = fromQuery;
+  else if (TABS.includes(fromHash)) state.tab = fromHash;
+  try {
+    setLoading("Loading dashboard…");
+    await loadCore();
+    await loadTab(state.tab, setLoading);
+    render();
+  }
+  catch (e) { $("#main").innerHTML = `<div class="loading">⚠ ${esc(e.message)}</div>`; }
+  pollDownloads();
+})();
+</script>
+</body>
+</html>

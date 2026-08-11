@@ -1,0 +1,44 @@
+services:
+  media-dashboard:
+    build: .
+    image: media-dashboard:latest
+    container_name: media-dashboard
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "8891:8891"
+    networks:
+      - media-net
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+      TV_RW_DIR: /storage-rw/tv-shows
+      VOD_MOVIES_RW_DIR: /storage-rw/vod-movies
+      MOVIES_RW_DIR: /storage-rw/movies
+      STRM_QUARANTINE_DIR: /quarantine
+      JANITORR_LOGS_DIR: /configs/janitorr-logs
+    volumes:
+      - /mnt/ssd/appdata/recyclarr/configs:/configs/recyclarr
+      - /mnt/ssd/appdata/janitorr/config:/configs/janitorr
+      - /mnt/ssd/appdata/janitorr/logs:/configs/janitorr-logs:ro
+      - /mnt/ssd/appdata/tv-schedularr:/configs/tvsched:ro
+      - /mnt/ssd/compose/tv-schedularr/.env:/configs/tvsched-env:ro
+      - /mnt/storage/media:/storage:ro
+      - /mnt/storage/media/tv-shows:/storage-rw/tv-shows
+      - /mnt/storage/media/vod-movies:/storage-rw/vod-movies
+      - /mnt/storage/media/movies:/storage-rw/movies
+      - /mnt/storage/proxmox/logs:/configs/strm-logs
+      - /mnt/ssd/appdata/tentacle:/tentacle-db
+      - /mnt/storage/proxmox/trash/media-dashboard-strm-quarantine:/quarantine
+      - /mnt/ssd/appdata/media-dashboard:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  media-net:
+    name: compose_media-net
+    external: true

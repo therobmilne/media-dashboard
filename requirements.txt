@@ -1,0 +1,6 @@
+fastapi==0.115.*
+uvicorn[standard]==0.34.*
+httpx==0.28.*
+ruamel.yaml==0.18.*
+pydantic==2.*
+guessit==3.8.*
